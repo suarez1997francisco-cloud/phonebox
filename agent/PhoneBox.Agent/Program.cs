@@ -82,6 +82,9 @@ builder.Services.AddSingleton<AppCatalog>();
 builder.Services.AddSingleton(_ => new ShortcutIconUploads(Path.Combine(configDir, "icons")));
 builder.Services.AddSingleton(_ => new WallpaperStore(configDir));
 builder.Services.AddSingleton<PairingCodes>();
+// "Modo conectar": announces a pairing code on the Wi-Fi so the phone app finds this computer by itself (ConnectMode.cs)
+builder.Services.AddSingleton(sp => new ConnectMode(sp.GetRequiredService<ConfigStore>(), sp.GetRequiredService<PairingCodes>(),
+    lanCert, lanCfg.Port, sp.GetRequiredService<ILogger<ConnectMode>>()));
 // The iOS app's cable link: usbmuxd reaches the app's loopback relay, and each authenticated pipe carries the
 // panel's TLS to the Wi-Fi listener above (see IosUsbBridge). It starts on its own and is quiet without an iPhone.
 builder.Services.AddSingleton(sp => new IosUsbBridge(
@@ -345,32 +348,31 @@ app.MapGet("/api/pair", (HttpRequest req, ConfigStore cfg) =>
 app.MapGet("/api/wake/macs", () => Results.Json(new { macs = WakeOnLan.LocalMacs() }));
 
 // Pairing without USB (see PairingCodes). Start and cancel are local only (settings page); the phone claims over Wi-Fi.
-app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
+app.MapPost("/api/pair/start", (ConfigStore cfg, ConnectMode connect, PairingCodes codes) =>
 {
-    if (!cfg.Get().Lan.Enabled || lanCert is null)
+    if (connect.Start() is not { } started)
         return Results.Json(new { enabled = false, configured = cfg.Get().Lan.Enabled });
-    var (code, expiresAt, attempt) = codes.Start(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-    var hosts = Lan.Addresses();
-    var fingerprint = Lan.Fingerprint(lanCert);
-    var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
+    var link = started.Link;
     var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
     return Results.Json(new
     {
         enabled = true,
         pc = Environment.MachineName,
-        hosts,
+        hosts = started.Hosts,
         port = lanCfg.Port,
-        expiresAt,
+        expiresAt = started.ExpiresAt,
         claims = codes.Claims,
-        attempt,
-        check = PairingCodes.Check(fingerprint),
+        attempt = started.Attempt,
+        check = PairingCodes.Check(started.Fingerprint),
         link,
         qr = PairingCodes.Svg(link),
         app = apk,
         appQr = PairingCodes.Svg(apk),
+        // the phone app on the same Wi-Fi finds this computer by itself while this is on
+        announcing = true,
     });
 });
-app.MapPost("/api/pair/cancel", (long attempt, PairingCodes codes) => { codes.Cancel(attempt); return Results.Ok(); });
+app.MapPost("/api/pair/cancel", (long attempt, ConnectMode connect) => { connect.Cancel(attempt); return Results.Ok(); });
 app.MapGet("/api/pair/status", (PairingCodes codes) => Results.Json(new { claims = codes.Claims }));
 app.MapPost("/api/pair/claim", (HttpRequest req, ConfigStore cfg, PairingCodes codes) =>
     ClaimPairingAsync(req, cfg, codes, lanCert, lanCfg.Port, app.Logger));

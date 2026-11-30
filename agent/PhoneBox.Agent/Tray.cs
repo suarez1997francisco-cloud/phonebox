@@ -14,14 +14,16 @@ public sealed class Tray : IHostedService
     private readonly IHostApplicationLifetime _life;
     private readonly AdbReverse _adb;
     private readonly ConfigStore _config;
+    private readonly ConnectMode _connect;
     private static readonly ResourceManager Strings = new("PhoneBox.Agent.TrayStrings", typeof(Tray).Assembly);
     private Thread? _thread;
     private ApplicationContext? _ctx;
     private Control? _invoker;
     private NotifyIcon? _icon;
 
-    public Tray(IHostApplicationLifetime life, AdbReverse adb, AgentEndpoint endpoint, ConfigStore config)
+    public Tray(IHostApplicationLifetime life, AdbReverse adb, AgentEndpoint endpoint, ConfigStore config, ConnectMode connect)
     {
+        _connect = connect;
         SettingsUrl = endpoint.SettingsUrl;
         _life = life;
         _adb = adb;
@@ -88,6 +90,9 @@ public sealed class Tray : IHostedService
         menu.Items.Add(new ToolStripSeparator());
         var settings = new ToolStripMenuItem("", null, (_, _) => OpenUrl(SettingsUrl)) { Font = new Font(menu.Font, FontStyle.Bold) };
         menu.Items.Add(settings);
+        // "Modo conectar": the phone app on the same Wi-Fi finds this computer and offers "Conectar" (ConnectMode.cs)
+        var connectMode = new ToolStripMenuItem("Modo conectar", null, (_, _) => StartConnectMode()) { Font = new Font(menu.Font, FontStyle.Bold) };
+        menu.Items.Add(connectMode);
         // cancelled while Windows is ending the session (no adb is started then, for at most a minute): nothing to show
         var openPanel = menu.Items.Add("", null, async (_, _) => { try { await _adb.OpenPanelAsync(); } catch (OperationCanceledException) { } });
         menu.Items.Add(new ToolStripSeparator());
@@ -112,6 +117,7 @@ public sealed class Tray : IHostedService
                 : Text("disconnected", culture);
             _icon!.Text = Tooltip(culture);
             autostart.Checked = File.Exists(AppPaths.StartupShortcut);
+            connectMode.Text = _connect.Active ? "Modo conectar (activo)" : "Modo conectar";
         };
 
         _icon = new NotifyIcon
@@ -130,6 +136,21 @@ public sealed class Tray : IHostedService
         Application.Run(_ctx);
         _icon.Visible = false;
         _icon.Dispose();
+    }
+
+    private void StartConnectMode()
+    {
+        if (_connect.Start() is not { } started)
+        {
+            MessageBox.Show("Para vincular el celular, PhoneBox necesita el Wi-Fi activado.\n\nAbrí la configuración › Wi-Fi, activalo y reiniciá PhoneBox. Después volvé a tocar \"Modo conectar\".",
+                "PhoneBox", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            OpenUrl(SettingsUrl);
+            return;
+        }
+        var until = DateTimeOffset.FromUnixTimeMilliseconds(started.ExpiresAt).ToLocalTime();
+        _icon?.ShowBalloonTip(8000, "Modo conectar activo",
+            $"Abrí PhoneBox en el celular (mismo Wi-Fi) y tocá Conectar. Código {PairingCodes.Check(started.Fingerprint)} · hasta las {until:HH:mm}.",
+            ToolTipIcon.Info);
     }
 
     private static void OpenUrl(string url)

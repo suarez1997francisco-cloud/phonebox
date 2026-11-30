@@ -110,10 +110,15 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
                 // a failed check (GitHub answering 504 now and then) is retried soon instead of in 6 hours
                 nextCheck = DateTime.UtcNow + (_error?.StartsWith("Update check failed") == true ? TimeSpan.FromMinutes(15) : TimeSpan.FromHours(6));
             }
-            if (cfg.Get().Updates.Auto) await ApplyAsync(ct, automatic: true);
+            // this build adds "Modo conectar": an automatic update from the original project would replace it, so updates
+            // are only offered (Settings shows them) and never installed on their own
+            if (cfg.Get().Updates.Auto && !ConnectModeBuild) await ApplyAsync(ct, automatic: true);
             await Task.Delay(TimeSpan.FromMinutes(1), ct);
         }
     }
+
+    /// <summary>True in this build (with ConnectMode.cs): no automatic updates from the original project.</summary>
+    internal const bool ConnectModeBuild = true;
 
     public async Task CheckAsync(CancellationToken ct = default)
     {
