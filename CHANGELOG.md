@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.11.1 — 2026-11-30
+
+- Installer: a PhoneBox left running as administrator (started by an old .bat) is closed too, with one permission
+  prompt, instead of stopping the install with "DeleteFile failed; code 5".
+
 ## 0.11.0 — 2026-11-30
 
 - Fork (suarez1997francisco-cloud/phonebox): **one installer sets everything up.** It opens the Windows firewall for the
