@@ -26,6 +26,22 @@ body[data-theme="midnight"] { --bg: #060a17; --card: rgba(120, 150, 255, 0.07); 
 body[data-theme="warm"] { --bg: #0e0907; --card: rgba(255, 196, 150, 0.06); --card-hi: rgba(255, 196, 150, 0.1); --line: rgba(255, 196, 150, 0.1); --text: #f6ede5; --muted: #a8968a; --dim: #6f6259; }
 body[data-theme="graphite"] { --bg: #16181c; --card: rgba(255, 255, 255, 0.06); --card-hi: rgba(255, 255, 255, 0.09); --line: rgba(255, 255, 255, 0.1); }
 body[data-theme="graphite"]::before { opacity: .45; }
+/* Remote: the phone as a quiet remote control (bed or desk). Deep navy ground, flat neutral keys whose icon carries the
+   key's colour (a service key shows its own logo), no gradients or glow: flat fills also cost the least to draw on a
+   low-end phone. */
+body[data-theme="remote"] { --bg: #0c1018; --card: #121722; --card-hi: #161c28; --line: #1e2535; --text: #eef2f8; --muted: #8794a9; --dim: #5b677a; }
+body[data-theme="remote"]::before { display: none; }
+body[data-theme="remote"] .w.card { background: #121722; border-color: #1e2535; box-shadow: none; }
+body[data-theme="remote"] .key { background: #161c28; border: 1px solid #1e2535; box-shadow: none; gap: 7px; }
+body[data-theme="remote"] .key .k-icon { color: var(--k); }
+body[data-theme="remote"] .key .k-label { color: #d9e0ea; font-weight: 400; }
+body[data-theme="remote"] .key:active { transform: scale(.93); filter: none; background: #1f2738; }
+body[data-theme="remote"] .key.toggle.on { border-color: var(--k); }
+body[data-theme="remote"] .clock { font-weight: 200; }
+body[data-theme="remote"] .date { color: #aab5c6; }
+body[data-theme="remote"] .wx-icon { color: #ffcf5a; }
+body[data-theme="remote"] #dots i.on { background: #eef2f8; }
+.key .k-icon .ico.brand { width: 1.15em; height: 1.15em; vertical-align: middle; }
 #dots i.on { background: color-mix(in srgb, var(--accent, #fff) 55%, white); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

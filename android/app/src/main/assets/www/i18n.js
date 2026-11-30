@@ -1043,7 +1043,7 @@
       's.wh.nothingPushed': 'Nothing pushed yet.',
       's.k.newShortcut': 'New shortcut',
       's.k.noShortcuts': 'No shortcuts yet. Add one with "New shortcut".',
-      's.k.macroHint': 'keys:… presses keys, text:… types, wait:300 waits (milliseconds), shortcut:id runs another shortcut. if:running:spotify … else … endif runs the steps in between only when the condition holds (running:program, muted, on:shortcut-id, push:key; ! in front turns it around). clipboard:… puts text on the clipboard, paste:… pastes text through it and puts back what was copied. {clipboard} in a text, clipboard or paste step is replaced by what is on the clipboard.',
+      's.k.macroHint': 'keys:… presses keys, text:… types, wait:300 waits (milliseconds), shortcut:id runs another shortcut. open:address opens a web address, file or program; focus:program brings its window to the front; close:program closes its windows; volume:50 sets the volume (volume:+5, volume:-5, volume:mute); media:play / next / prev are the media keys; output:tv makes the sound output named like that the default (output:next goes to the next one). if:running:spotify … else … endif runs the steps in between only when the condition holds (running:program, muted, on:shortcut-id, push:key; ! in front turns it around). clipboard:… puts text on the clipboard, paste:… pastes text through it and puts back what was copied. {clipboard} in a text, clipboard or paste step is replaced by what is on the clipboard.',
       's.k.textHint': '{clipboard} is replaced by the text on the clipboard (the first 10,000 characters).',
       's.k.clipboardWarn': 'Typed text goes through the system\'s typing tool, so on a Mac or Linux a copied password can show in the process list while it is typed. Typing {clipboard} into a terminal runs whatever was copied there. paste: keeps its text out of Windows clipboard history and the cloud clipboard and afterwards puts back the text that was copied (a copied picture or files are not kept: the clipboard is left empty); on a Mac, Universal Clipboard may still sync it to your other devices.',
       's.k.macosPermission': 'macOS asks once to allow PhoneBoxAgent in System Settings › Privacy & Security › Accessibility.',
@@ -14061,6 +14061,398 @@
     if (data.catalog) CATALOG[lang] = { ...CATALOG[lang], ...data.catalog };
     if (data.panel) PANEL[lang] = { ...PANEL[lang], ...data.panel };
   }
+  // Settings › Shortcuts › Ready-made actions
+  const ACTION_PACK_STRINGS = {
+    "en": {
+      "s.k.pack.title": "Ready-made actions",
+      "s.k.pack.hint": "One tap adds the key to your panel (then press Save): media, windows, video sites and multi-step macros.",
+      "s.k.pack.addAll": "Add all ({n})",
+      "s.k.pack.allAdded": "All added"
+    },
+    "tr": {
+      "s.k.pack.title": "Hazır eylemler",
+      "s.k.pack.hint": "Tek dokunuş tuşu panele ekler (sonra Kaydet'e basın): medya, pencereler, video siteleri ve çok adımlı makrolar.",
+      "s.k.pack.addAll": "Hepsini ekle ({n})",
+      "s.k.pack.allAdded": "Hepsi eklendi"
+    },
+    "de": {
+      "s.k.pack.title": "Fertige Aktionen",
+      "s.k.pack.hint": "Ein Tippen fügt die Taste deinem Panel hinzu (danach Speichern): Medien, Fenster, Videoseiten und mehrstufige Makros.",
+      "s.k.pack.addAll": "Alle hinzufügen ({n})",
+      "s.k.pack.allAdded": "Alle hinzugefügt"
+    },
+    "fr": {
+      "s.k.pack.title": "Actions prêtes",
+      "s.k.pack.hint": "Un appui ajoute la touche à votre panneau (puis Enregistrer) : médias, fenêtres, sites vidéo et macros en plusieurs étapes.",
+      "s.k.pack.addAll": "Tout ajouter ({n})",
+      "s.k.pack.allAdded": "Tout est ajouté"
+    },
+    "es": {
+      "s.k.pack.title": "Acciones listas",
+      "s.k.pack.hint": "Un toque agrega la tecla a tu panel (después tocá Guardar): multimedia, ventanas, sitios de video y macros de varios pasos.",
+      "s.k.pack.addAll": "Agregar todas ({n})",
+      "s.k.pack.allAdded": "Ya están todas"
+    },
+    "it": {
+      "s.k.pack.title": "Azioni pronte",
+      "s.k.pack.hint": "Un tocco aggiunge il tasto al pannello (poi premi Salva): media, finestre, siti video e macro a più passaggi.",
+      "s.k.pack.addAll": "Aggiungi tutte ({n})",
+      "s.k.pack.allAdded": "Tutte aggiunte"
+    },
+    "pt": {
+      "s.k.pack.title": "Ações prontas",
+      "s.k.pack.hint": "Um toque adiciona a tecla ao painel (depois prima Guardar): multimédia, janelas, sites de vídeo e macros de vários passos.",
+      "s.k.pack.addAll": "Adicionar todas ({n})",
+      "s.k.pack.allAdded": "Todas adicionadas"
+    },
+    "pt-BR": {
+      "s.k.pack.title": "Ações prontas",
+      "s.k.pack.hint": "Um toque adiciona a tecla ao painel (depois clique em Salvar): mídia, janelas, sites de vídeo e macros de vários passos.",
+      "s.k.pack.addAll": "Adicionar todas ({n})",
+      "s.k.pack.allAdded": "Todas adicionadas"
+    },
+    "ro": {
+      "s.k.pack.title": "Acțiuni gata făcute",
+      "s.k.pack.hint": "O atingere adaugă tasta în panou (apoi apasă Salvează): media, ferestre, site-uri video și macrocomenzi în mai mulți pași.",
+      "s.k.pack.addAll": "Adaugă toate ({n})",
+      "s.k.pack.allAdded": "Toate au fost adăugate"
+    },
+    "nl": {
+      "s.k.pack.title": "Kant-en-klare acties",
+      "s.k.pack.hint": "Eén tik voegt de toets toe aan je paneel (druk daarna op Opslaan): media, vensters, videosites en macro's met meerdere stappen.",
+      "s.k.pack.addAll": "Alles toevoegen ({n})",
+      "s.k.pack.allAdded": "Alles toegevoegd"
+    },
+    "pl": {
+      "s.k.pack.title": "Gotowe akcje",
+      "s.k.pack.hint": "Jedno dotknięcie dodaje klawisz do panelu (potem naciśnij Zapisz): multimedia, okna, serwisy wideo i makra wieloetapowe.",
+      "s.k.pack.addAll": "Dodaj wszystkie ({n})",
+      "s.k.pack.allAdded": "Wszystkie dodane"
+    },
+    "ru": {
+      "s.k.pack.title": "Готовые действия",
+      "s.k.pack.hint": "Одно нажатие добавляет клавишу на панель (затем нажмите «Сохранить»): медиа, окна, видеосайты и многошаговые макросы.",
+      "s.k.pack.addAll": "Добавить все ({n})",
+      "s.k.pack.allAdded": "Все добавлены"
+    },
+    "el": {
+      "s.k.pack.title": "Έτοιμες ενέργειες",
+      "s.k.pack.hint": "Ένα πάτημα προσθέτει το πλήκτρο στον πίνακα (μετά πατήστε Αποθήκευση): πολυμέσα, παράθυρα, ιστότοποι βίντεο και μακροεντολές πολλών βημάτων.",
+      "s.k.pack.addAll": "Προσθήκη όλων ({n})",
+      "s.k.pack.allAdded": "Προστέθηκαν όλα"
+    },
+    "vi": {
+      "s.k.pack.title": "Hành động có sẵn",
+      "s.k.pack.hint": "Một lần chạm thêm phím vào bảng điều khiển (sau đó nhấn Lưu): đa phương tiện, cửa sổ, trang video và macro nhiều bước.",
+      "s.k.pack.addAll": "Thêm tất cả ({n})",
+      "s.k.pack.allAdded": "Đã thêm tất cả"
+    },
+    "zh": {
+      "s.k.pack.title": "现成操作",
+      "s.k.pack.hint": "点一下即可把按键加到面板（然后点保存）：媒体、窗口、视频网站和多步宏。",
+      "s.k.pack.addAll": "全部添加（{n}）",
+      "s.k.pack.allAdded": "已全部添加"
+    },
+    "ja": {
+      "s.k.pack.title": "すぐ使えるアクション",
+      "s.k.pack.hint": "タップするとキーがパネルに追加されます（その後「保存」）：メディア、ウィンドウ、動画サイト、複数ステップのマクロ。",
+      "s.k.pack.addAll": "すべて追加（{n}）",
+      "s.k.pack.allAdded": "すべて追加済み"
+    },
+    "ko": {
+      "s.k.pack.title": "바로 쓰는 동작",
+      "s.k.pack.hint": "한 번 누르면 키가 패널에 추가됩니다(그다음 저장): 미디어, 창, 동영상 사이트, 여러 단계 매크로.",
+      "s.k.pack.addAll": "모두 추가 ({n})",
+      "s.k.pack.allAdded": "모두 추가됨"
+    },
+    "id": {
+      "s.k.pack.title": "Aksi siap pakai",
+      "s.k.pack.hint": "Sekali ketuk menambahkan tombol ke panel (lalu tekan Simpan): media, jendela, situs video, dan makro beberapa langkah.",
+      "s.k.pack.addAll": "Tambah semua ({n})",
+      "s.k.pack.allAdded": "Semua sudah ditambahkan"
+    },
+    "th": {
+      "s.k.pack.title": "การทำงานสำเร็จรูป",
+      "s.k.pack.hint": "แตะครั้งเดียวเพื่อเพิ่มปุ่มลงในแผง (แล้วกดบันทึก): สื่อ หน้าต่าง เว็บวิดีโอ และมาโครหลายขั้นตอน",
+      "s.k.pack.addAll": "เพิ่มทั้งหมด ({n})",
+      "s.k.pack.allAdded": "เพิ่มครบแล้ว"
+    },
+    "uk": {
+      "s.k.pack.title": "Готові дії",
+      "s.k.pack.hint": "Одне натискання додає клавішу на панель (потім натисніть «Зберегти»): медіа, вікна, відеосайти та багатокрокові макроси.",
+      "s.k.pack.addAll": "Додати всі ({n})",
+      "s.k.pack.allAdded": "Усі додано"
+    },
+    "hi": {
+      "s.k.pack.title": "तैयार कार्य",
+      "s.k.pack.hint": "एक टैप से कुंजी पैनल में जुड़ जाती है (फिर सहेजें दबाएँ): मीडिया, विंडो, वीडियो साइटें और कई चरणों वाले मैक्रो।",
+      "s.k.pack.addAll": "सभी जोड़ें ({n})",
+      "s.k.pack.allAdded": "सभी जुड़ गए"
+    },
+    "cs": {
+      "s.k.pack.title": "Hotové akce",
+      "s.k.pack.hint": "Jedním klepnutím přidáte klávesu na panel (pak stiskněte Uložit): média, okna, video weby a vícekroková makra.",
+      "s.k.pack.addAll": "Přidat vše ({n})",
+      "s.k.pack.allAdded": "Vše přidáno"
+    },
+    "ar": {
+      "s.k.pack.title": "إجراءات جاهزة",
+      "s.k.pack.hint": "نقرة واحدة تضيف المفتاح إلى اللوحة (ثم اضغط حفظ): الوسائط والنوافذ ومواقع الفيديو ووحدات الماكرو متعددة الخطوات.",
+      "s.k.pack.addAll": "إضافة الكل ({n})",
+      "s.k.pack.allAdded": "تمت إضافة الكل"
+    },
+    "zh-Hant": {
+      "s.k.pack.title": "現成動作",
+      "s.k.pack.hint": "點一下即可把按鍵加到面板（然後按儲存）：媒體、視窗、影片網站和多步驟巨集。",
+      "s.k.pack.addAll": "全部新增（{n}）",
+      "s.k.pack.allAdded": "已全部新增"
+    }
+  };
+  for (const [lang, entries] of Object.entries(ACTION_PACK_STRINGS)) STRINGS[lang] = { ...STRINGS[lang], ...entries };
+  // Settings › Shortcuts › Remote control panel, and the Remote theme
+  const REMOTE_STRINGS = {
+    "en": {
+      "s.display.theme.remote": "Remote (minimal)",
+      "s.k.remote.title": "Remote control panel",
+      "s.k.remote.hint": "Turns the phone into a remote for the bed or the desk: a Home page with the clock, the weather and your keys, an Arrows page and a Mouse page, in the minimal look. Your other pages stay; then press Save.",
+      "s.k.remote.btn": "Set up the remote panel",
+      "s.k.remote.done": "Remote panel added",
+      "s.k.remote.home": "Home",
+      "s.k.remote.arrows": "Arrows",
+      "s.k.remote.mouse": "Mouse"
+    },
+    "tr": {
+      "s.display.theme.remote": "Kumanda (sade)",
+      "s.k.remote.title": "Uzaktan kumanda paneli",
+      "s.k.remote.hint": "Telefonu yatak ya da masa için bir kumandaya çevirir: saat, hava durumu ve tuşlarınızla bir Ana sayfa, bir Oklar sayfası ve bir Fare sayfası, sade görünümde. Diğer sayfalarınız kalır; sonra Kaydet'e basın.",
+      "s.k.remote.btn": "Kumanda panelini kur",
+      "s.k.remote.done": "Kumanda paneli eklendi",
+      "s.k.remote.home": "Ana sayfa",
+      "s.k.remote.arrows": "Oklar",
+      "s.k.remote.mouse": "Fare"
+    },
+    "de": {
+      "s.display.theme.remote": "Fernbedienung (minimal)",
+      "s.k.remote.title": "Fernbedienungs-Panel",
+      "s.k.remote.hint": "Macht das Handy zur Fernbedienung für Bett oder Schreibtisch: eine Startseite mit Uhr, Wetter und deinen Tasten, eine Pfeil-Seite und eine Maus-Seite im minimalen Look. Deine anderen Seiten bleiben; dann Speichern drücken.",
+      "s.k.remote.btn": "Fernbedienungs-Panel einrichten",
+      "s.k.remote.done": "Fernbedienungs-Panel hinzugefügt",
+      "s.k.remote.home": "Start",
+      "s.k.remote.arrows": "Pfeile",
+      "s.k.remote.mouse": "Maus"
+    },
+    "fr": {
+      "s.display.theme.remote": "Télécommande (minimal)",
+      "s.k.remote.title": "Panneau télécommande",
+      "s.k.remote.hint": "Transforme le téléphone en télécommande pour le lit ou le bureau : une page Accueil avec l'heure, la météo et vos touches, une page Flèches et une page Souris, au look minimal. Vos autres pages restent ; appuyez ensuite sur Enregistrer.",
+      "s.k.remote.btn": "Configurer la télécommande",
+      "s.k.remote.done": "Télécommande ajoutée",
+      "s.k.remote.home": "Accueil",
+      "s.k.remote.arrows": "Flèches",
+      "s.k.remote.mouse": "Souris"
+    },
+    "es": {
+      "s.display.theme.remote": "Control remoto (minimalista)",
+      "s.k.remote.title": "Panel de control remoto",
+      "s.k.remote.hint": "Convierte el celular en un control remoto para la cama o el escritorio: una página Inicio con la hora, el clima y tus teclas, una página Flechas y una página Mouse, con el aspecto minimalista. Tus otras páginas se mantienen; después tocá Guardar.",
+      "s.k.remote.btn": "Armar el panel de control remoto",
+      "s.k.remote.done": "Panel de control remoto agregado",
+      "s.k.remote.home": "Inicio",
+      "s.k.remote.arrows": "Flechas",
+      "s.k.remote.mouse": "Mouse"
+    },
+    "it": {
+      "s.display.theme.remote": "Telecomando (minimal)",
+      "s.k.remote.title": "Pannello telecomando",
+      "s.k.remote.hint": "Trasforma il telefono in un telecomando per il letto o la scrivania: una pagina Home con orologio, meteo e i tuoi tasti, una pagina Frecce e una pagina Mouse, in stile minimal. Le altre pagine restano; poi premi Salva.",
+      "s.k.remote.btn": "Configura il telecomando",
+      "s.k.remote.done": "Telecomando aggiunto",
+      "s.k.remote.home": "Home",
+      "s.k.remote.arrows": "Frecce",
+      "s.k.remote.mouse": "Mouse"
+    },
+    "pt": {
+      "s.display.theme.remote": "Comando (minimalista)",
+      "s.k.remote.title": "Painel de comando",
+      "s.k.remote.hint": "Transforma o telemóvel num comando para a cama ou a secretária: uma página Início com o relógio, o tempo e as suas teclas, uma página Setas e uma página Rato, com o visual minimalista. As outras páginas mantêm-se; depois prima Guardar.",
+      "s.k.remote.btn": "Configurar o painel de comando",
+      "s.k.remote.done": "Painel de comando adicionado",
+      "s.k.remote.home": "Início",
+      "s.k.remote.arrows": "Setas",
+      "s.k.remote.mouse": "Rato"
+    },
+    "pt-BR": {
+      "s.display.theme.remote": "Controle remoto (minimalista)",
+      "s.k.remote.title": "Painel de controle remoto",
+      "s.k.remote.hint": "Transforma o celular em um controle remoto para a cama ou a mesa: uma página Início com o relógio, o clima e suas teclas, uma página Setas e uma página Mouse, no visual minimalista. Suas outras páginas continuam; depois toque em Salvar.",
+      "s.k.remote.btn": "Montar o painel de controle remoto",
+      "s.k.remote.done": "Painel de controle remoto adicionado",
+      "s.k.remote.home": "Início",
+      "s.k.remote.arrows": "Setas",
+      "s.k.remote.mouse": "Mouse"
+    },
+    "ro": {
+      "s.display.theme.remote": "Telecomandă (minimal)",
+      "s.k.remote.title": "Panou telecomandă",
+      "s.k.remote.hint": "Transformă telefonul într-o telecomandă pentru pat sau birou: o pagină Acasă cu ceasul, vremea și tastele tale, o pagină Săgeți și o pagină Mouse, în stil minimal. Celelalte pagini rămân; apoi apasă Salvează.",
+      "s.k.remote.btn": "Configurează telecomanda",
+      "s.k.remote.done": "Telecomandă adăugată",
+      "s.k.remote.home": "Acasă",
+      "s.k.remote.arrows": "Săgeți",
+      "s.k.remote.mouse": "Mouse"
+    },
+    "nl": {
+      "s.display.theme.remote": "Afstandsbediening (minimaal)",
+      "s.k.remote.title": "Afstandsbedieningspaneel",
+      "s.k.remote.hint": "Maakt van de telefoon een afstandsbediening voor bed of bureau: een Start-pagina met klok, weer en je toetsen, een Pijlen-pagina en een Muis-pagina, in de minimale stijl. Je andere pagina's blijven; druk daarna op Opslaan.",
+      "s.k.remote.btn": "Afstandsbediening instellen",
+      "s.k.remote.done": "Afstandsbediening toegevoegd",
+      "s.k.remote.home": "Start",
+      "s.k.remote.arrows": "Pijlen",
+      "s.k.remote.mouse": "Muis"
+    },
+    "pl": {
+      "s.display.theme.remote": "Pilot (minimalny)",
+      "s.k.remote.title": "Panel pilota",
+      "s.k.remote.hint": "Zamienia telefon w pilota do łóżka lub biurka: strona Start z zegarem, pogodą i Twoimi klawiszami, strona Strzałki i strona Mysz, w minimalistycznym wyglądzie. Pozostałe strony zostają; potem naciśnij Zapisz.",
+      "s.k.remote.btn": "Skonfiguruj panel pilota",
+      "s.k.remote.done": "Dodano panel pilota",
+      "s.k.remote.home": "Start",
+      "s.k.remote.arrows": "Strzałki",
+      "s.k.remote.mouse": "Mysz"
+    },
+    "ru": {
+      "s.display.theme.remote": "Пульт (минимал)",
+      "s.k.remote.title": "Панель пульта",
+      "s.k.remote.hint": "Превращает телефон в пульт для кровати или стола: страница «Главная» с часами, погодой и вашими кнопками, страница «Стрелки» и страница «Мышь» в минималистичном виде. Остальные страницы останутся; затем нажмите «Сохранить».",
+      "s.k.remote.btn": "Настроить панель пульта",
+      "s.k.remote.done": "Панель пульта добавлена",
+      "s.k.remote.home": "Главная",
+      "s.k.remote.arrows": "Стрелки",
+      "s.k.remote.mouse": "Мышь"
+    },
+    "el": {
+      "s.display.theme.remote": "Τηλεχειριστήριο (λιτό)",
+      "s.k.remote.title": "Πάνελ τηλεχειριστηρίου",
+      "s.k.remote.hint": "Κάνει το κινητό τηλεχειριστήριο για το κρεβάτι ή το γραφείο: σελίδα Αρχική με ρολόι, καιρό και τα πλήκτρα σας, σελίδα Βέλη και σελίδα Ποντίκι, σε λιτή εμφάνιση. Οι άλλες σελίδες μένουν· μετά πατήστε Αποθήκευση.",
+      "s.k.remote.btn": "Ρύθμιση τηλεχειριστηρίου",
+      "s.k.remote.done": "Το τηλεχειριστήριο προστέθηκε",
+      "s.k.remote.home": "Αρχική",
+      "s.k.remote.arrows": "Βέλη",
+      "s.k.remote.mouse": "Ποντίκι"
+    },
+    "vi": {
+      "s.display.theme.remote": "Điều khiển (tối giản)",
+      "s.k.remote.title": "Bảng điều khiển từ xa",
+      "s.k.remote.hint": "Biến điện thoại thành điều khiển cho giường hoặc bàn: trang Chính có đồng hồ, thời tiết và các phím của bạn, trang Mũi tên và trang Chuột, theo giao diện tối giản. Các trang khác vẫn giữ; sau đó nhấn Lưu.",
+      "s.k.remote.btn": "Thiết lập bảng điều khiển",
+      "s.k.remote.done": "Đã thêm bảng điều khiển",
+      "s.k.remote.home": "Chính",
+      "s.k.remote.arrows": "Mũi tên",
+      "s.k.remote.mouse": "Chuột"
+    },
+    "zh": {
+      "s.display.theme.remote": "遥控器（极简）",
+      "s.k.remote.title": "遥控器面板",
+      "s.k.remote.hint": "把手机变成床边或桌边的遥控器：带时钟、天气和按键的主页、方向键页面和鼠标页面，采用极简外观。其他页面保留；然后按保存。",
+      "s.k.remote.btn": "设置遥控器面板",
+      "s.k.remote.done": "已添加遥控器面板",
+      "s.k.remote.home": "主页",
+      "s.k.remote.arrows": "方向键",
+      "s.k.remote.mouse": "鼠标"
+    },
+    "ja": {
+      "s.display.theme.remote": "リモコン（ミニマル）",
+      "s.k.remote.title": "リモコンパネル",
+      "s.k.remote.hint": "スマホをベッドや机で使うリモコンにします：時計・天気・キーのあるホーム、矢印ページ、マウスページをミニマルな見た目で追加します。他のページは残ります。そのあと保存を押してください。",
+      "s.k.remote.btn": "リモコンパネルを設定",
+      "s.k.remote.done": "リモコンパネルを追加しました",
+      "s.k.remote.home": "ホーム",
+      "s.k.remote.arrows": "矢印",
+      "s.k.remote.mouse": "マウス"
+    },
+    "ko": {
+      "s.display.theme.remote": "리모컨 (미니멀)",
+      "s.k.remote.title": "리모컨 패널",
+      "s.k.remote.hint": "휴대폰을 침대나 책상용 리모컨으로 만듭니다: 시계·날씨·키가 있는 홈, 화살표 페이지, 마우스 페이지를 미니멀한 모습으로 추가합니다. 다른 페이지는 그대로이며, 그다음 저장을 누르세요.",
+      "s.k.remote.btn": "리모컨 패널 설정",
+      "s.k.remote.done": "리모컨 패널 추가됨",
+      "s.k.remote.home": "홈",
+      "s.k.remote.arrows": "화살표",
+      "s.k.remote.mouse": "마우스"
+    },
+    "id": {
+      "s.display.theme.remote": "Remote (minimal)",
+      "s.k.remote.title": "Panel remote",
+      "s.k.remote.hint": "Mengubah ponsel menjadi remote untuk ranjang atau meja: halaman Beranda dengan jam, cuaca, dan tombol Anda, halaman Panah, dan halaman Mouse, dengan tampilan minimal. Halaman lain tetap ada; lalu tekan Simpan.",
+      "s.k.remote.btn": "Siapkan panel remote",
+      "s.k.remote.done": "Panel remote ditambahkan",
+      "s.k.remote.home": "Beranda",
+      "s.k.remote.arrows": "Panah",
+      "s.k.remote.mouse": "Mouse"
+    },
+    "th": {
+      "s.display.theme.remote": "รีโมต (มินิมอล)",
+      "s.k.remote.title": "แผงรีโมต",
+      "s.k.remote.hint": "เปลี่ยนโทรศัพท์เป็นรีโมตสำหรับบนเตียงหรือข้างโต๊ะ: หน้าหลักที่มีนาฬิกา สภาพอากาศ และปุ่มของคุณ หน้าลูกศร และหน้าเมาส์ ในสไตล์มินิมอล หน้าอื่นยังอยู่ จากนั้นกดบันทึก",
+      "s.k.remote.btn": "ตั้งค่าแผงรีโมต",
+      "s.k.remote.done": "เพิ่มแผงรีโมตแล้ว",
+      "s.k.remote.home": "หน้าหลัก",
+      "s.k.remote.arrows": "ลูกศร",
+      "s.k.remote.mouse": "เมาส์"
+    },
+    "uk": {
+      "s.display.theme.remote": "Пульт (мінімал)",
+      "s.k.remote.title": "Панель пульта",
+      "s.k.remote.hint": "Перетворює телефон на пульт для ліжка чи столу: сторінка «Головна» з годинником, погодою та вашими кнопками, сторінка «Стрілки» і сторінка «Миша» в мінімалістичному вигляді. Інші сторінки залишаться; потім натисніть «Зберегти».",
+      "s.k.remote.btn": "Налаштувати панель пульта",
+      "s.k.remote.done": "Панель пульта додано",
+      "s.k.remote.home": "Головна",
+      "s.k.remote.arrows": "Стрілки",
+      "s.k.remote.mouse": "Миша"
+    },
+    "hi": {
+      "s.display.theme.remote": "रिमोट (मिनिमल)",
+      "s.k.remote.title": "रिमोट कंट्रोल पैनल",
+      "s.k.remote.hint": "फ़ोन को बिस्तर या डेस्क के लिए रिमोट बनाता है: घड़ी, मौसम और आपकी कुंजियों वाला होम पेज, एक तीर पेज और एक माउस पेज, मिनिमल रूप में। आपके बाकी पेज बने रहते हैं; फिर सहेजें दबाएँ।",
+      "s.k.remote.btn": "रिमोट पैनल सेट करें",
+      "s.k.remote.done": "रिमोट पैनल जोड़ा गया",
+      "s.k.remote.home": "होम",
+      "s.k.remote.arrows": "तीर",
+      "s.k.remote.mouse": "माउस"
+    },
+    "cs": {
+      "s.display.theme.remote": "Ovladač (minimální)",
+      "s.k.remote.title": "Panel ovladače",
+      "s.k.remote.hint": "Udělá z telefonu ovladač do postele nebo na stůl: stránku Domů s hodinami, počasím a vašimi klávesami, stránku Šipky a stránku Myš v minimálním vzhledu. Ostatní stránky zůstanou; pak stiskněte Uložit.",
+      "s.k.remote.btn": "Nastavit panel ovladače",
+      "s.k.remote.done": "Panel ovladače přidán",
+      "s.k.remote.home": "Domů",
+      "s.k.remote.arrows": "Šipky",
+      "s.k.remote.mouse": "Myš"
+    },
+    "ar": {
+      "s.display.theme.remote": "جهاز تحكم (بسيط)",
+      "s.k.remote.title": "لوحة جهاز التحكم",
+      "s.k.remote.hint": "تحوّل الهاتف إلى جهاز تحكم للسرير أو المكتب: صفحة رئيسية بالساعة والطقس ومفاتيحك، وصفحة أسهم، وصفحة فأرة، بمظهر بسيط. تبقى صفحاتك الأخرى؛ ثم اضغط حفظ.",
+      "s.k.remote.btn": "إعداد لوحة جهاز التحكم",
+      "s.k.remote.done": "تمت إضافة لوحة جهاز التحكم",
+      "s.k.remote.home": "الرئيسية",
+      "s.k.remote.arrows": "الأسهم",
+      "s.k.remote.mouse": "الفأرة"
+    },
+    "zh-Hant": {
+      "s.display.theme.remote": "遙控器（極簡）",
+      "s.k.remote.title": "遙控器面板",
+      "s.k.remote.hint": "把手機變成床邊或桌邊的遙控器：含時鐘、天氣和按鍵的主頁、方向鍵頁面和滑鼠頁面，採用極簡外觀。其他頁面保留；然後按儲存。",
+      "s.k.remote.btn": "設定遙控器面板",
+      "s.k.remote.done": "已新增遙控器面板",
+      "s.k.remote.home": "主頁",
+      "s.k.remote.arrows": "方向鍵",
+      "s.k.remote.mouse": "滑鼠"
+    }
+  };
+  for (const [lang, entries] of Object.entries(REMOTE_STRINGS)) STRINGS[lang] = { ...STRINGS[lang], ...entries };
   const STOCK_CATALOG = {
     "en": {
       "Some data may be stale": "Some data may be stale",

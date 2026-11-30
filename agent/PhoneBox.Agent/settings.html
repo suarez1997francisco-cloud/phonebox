@@ -562,6 +562,16 @@ nav a.on::before { color: var(--accent); }
     <section id="shortcuts">
       <h2 data-i18n="s.nav.shortcuts">Shortcuts</h2>
       <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p>
+      <div class="card">
+        <h3 data-i18n="s.k.pack.title">Ready-made actions</h3>
+        <p class="hint" data-i18n="s.k.pack.hint">One tap adds the key to your panel (then press Save): media, windows, video sites and multi-step macros.</p>
+        <div class="presets" id="actionPack"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="s.k.remote.title">Remote control panel</h3>
+        <p class="hint" data-i18n="s.k.remote.hint">Turns the phone into a remote for the bed or the desk: a Home page with the clock, the weather and your keys, an Arrows page and a Mouse page, in the minimal look. Your other pages stay; then press Save.</p>
+        <div class="presets"><button class="btn primary" id="remoteSetup" data-i18n="s.k.remote.btn">Set up the remote panel</button></div>
+      </div>
       <div class="deck" id="deck"></div>
       <div class="card editor" id="editor"></div>
     </section>
@@ -808,7 +818,7 @@ nav a.on::before { color: var(--accent); }
           <div class="field" style="margin:0"><label data-i18n="lang.label">Language</label>
             <select data-bind="display.language" id="displayLangSel"></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.theme">Theme</label>
-            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option></select></div>
+            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="remote" data-i18n="s.display.theme.remote">Remote (minimal)</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.accent">Accent colour</label><input type="color" data-bind="display.accent" style="width:56px;height:36px;padding:2px"></div>
           <label class="check" style="margin-bottom:8px"><input type="checkbox" data-bind="display.artTint"> <span data-i18n="s.display.artTint">Tint the background with the album art</span></label>
         </div>
@@ -3778,6 +3788,107 @@ function renderDeck() {
   });
   deck.append(h('div', { class: 'key add', onclick: addShortcut }, h('span', { class: 'ki' }, icon('plus')), h('span', { class: 'kl' }, t('s.k.newShortcut'))));
   renderEditor();
+  renderActionPack();
+}
+
+// Ready-made keys: one tap adds it (an id already used is left alone). win: Windows only (its keys or addresses).
+// name: the key's label in the settings language (English for the others); once added, the label is the user's own text.
+const ACTION_PACK = [
+  { id: 'playpause', name: { en: 'Play / pause', es: 'Play / pausa', vi: 'Phát / tạm dừng' }, icon: '⏯️', color: '#22c55e', cmd: 'builtin:keys', args: 'playpause' },
+  { id: 'nexttrack', name: { en: 'Next', es: 'Siguiente', vi: 'Bài tiếp' }, icon: '⏭️', color: '#22c55e', cmd: 'builtin:keys', args: 'nexttrack' },
+  { id: 'prevtrack', name: { en: 'Previous', es: 'Anterior', vi: 'Bài trước' }, icon: '⏮️', color: '#22c55e', cmd: 'builtin:keys', args: 'prevtrack' },
+  { id: 'volup', name: { en: 'Volume up', es: 'Subir volumen', vi: 'Tăng âm lượng' }, icon: '🔊', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumeup' },
+  { id: 'voldown', name: { en: 'Volume down', es: 'Bajar volumen', vi: 'Giảm âm lượng' }, icon: '🔉', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumedown' },
+  { id: 'fullscreen', name: { en: 'Full screen', es: 'Pantalla completa', vi: 'Toàn màn hình' }, icon: '🖥️', color: '#6366f1', cmd: 'builtin:keys', args: 'f11' },
+  { id: 'seekfwd', name: { en: 'Forward', es: 'Adelantar', vi: 'Tua tới' }, icon: '⏩', color: '#a855f7', cmd: 'builtin:keys', args: 'right' },
+  { id: 'seekback', name: { en: 'Back', es: 'Atrasar', vi: 'Tua lùi' }, icon: '⏪', color: '#a855f7', cmd: 'builtin:keys', args: 'left' },
+  { id: 'switchwin', name: { en: 'Switch window', es: 'Cambiar ventana', vi: 'Đổi cửa sổ' }, icon: '🔀', color: '#64748b', cmd: 'builtin:keys', args: 'alt+tab' },
+  { id: 'closewin', name: { en: 'Close window', es: 'Cerrar ventana', vi: 'Đóng cửa sổ' }, icon: '❌', color: '#ef4444', cmd: 'builtin:keys', args: 'alt+f4', win: true },
+  { id: 'desktop', name: { en: 'Desktop', es: 'Escritorio', vi: 'Màn hình nền' }, icon: '🏠', color: '#64748b', cmd: 'builtin:keys', args: 'win+d', win: true },
+  { id: 'taskview', name: { en: 'All windows', es: 'Ver ventanas', vi: 'Xem các cửa sổ' }, icon: '🗂️', color: '#64748b', cmd: 'builtin:keys', args: 'win+tab', win: true },
+  { id: 'screenshot', name: { en: 'Screenshot', es: 'Captura', vi: 'Chụp màn hình' }, icon: '📸', color: '#14b8a6', cmd: 'builtin:keys', args: 'win+shift+s', win: true },
+  { id: 'copy', name: { en: 'Copy', es: 'Copiar', vi: 'Sao chép' }, icon: '📋', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+c' },
+  { id: 'paste', name: { en: 'Paste', es: 'Pegar', vi: 'Dán' }, icon: '📌', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+v' },
+  { id: 'youtube', name: { en: 'YouTube', es: 'YouTube', vi: 'YouTube' }, icon: '▶️', color: '#ef4444', cmd: 'https://www.youtube.com' },
+  { id: 'netflix', name: { en: 'Netflix', es: 'Netflix', vi: 'Netflix' }, icon: '🎬', color: '#b91c1c', cmd: 'https://www.netflix.com' },
+  { id: 'twitch', name: { en: 'Twitch', es: 'Twitch', vi: 'Twitch' }, icon: '🎮', color: '#a855f7', cmd: 'https://www.twitch.tv' },
+  { id: 'cinema', name: { en: 'Cinema mode', es: 'Modo cine', vi: 'Chế độ rạp phim' }, icon: '🍿', color: '#f59e0b', cmd: 'builtin:macro',
+    steps: ['open:https://www.youtube.com', 'wait:3000', 'volume:70', 'keys:f11'] },
+  { id: 'audioout', name: { en: 'Switch audio output', es: 'Cambiar parlantes', vi: 'Đổi loa phát' }, icon: '🎧', color: '#0ea5e9', cmd: 'builtin:macro', steps: ['output:next'] },
+  { id: 'ytmusic', name: { en: 'YouTube Music', es: 'YouTube Music', vi: 'YouTube Music' }, icon: '🎵', color: '#ef4444', cmd: 'https://music.youtube.com' },
+  { id: 'stremio', name: { en: 'Stremio', es: 'Stremio', vi: 'Stremio' }, icon: '🎬', color: '#8b5cf6', cmd: 'stremio://' },
+  { id: 'arrowup', name: { en: 'Up', es: 'Arriba', vi: 'Lên' }, icon: '⬆️', color: '#eef2f8', cmd: 'builtin:keys', args: 'up' },
+  { id: 'arrowdown', name: { en: 'Down', es: 'Abajo', vi: 'Xuống' }, icon: '⬇️', color: '#eef2f8', cmd: 'builtin:keys', args: 'down' },
+  { id: 'arrowleft', name: { en: 'Left', es: 'Izquierda', vi: 'Trái' }, icon: '⬅️', color: '#eef2f8', cmd: 'builtin:keys', args: 'left' },
+  { id: 'arrowright', name: { en: 'Right', es: 'Derecha', vi: 'Phải' }, icon: '➡️', color: '#eef2f8', cmd: 'builtin:keys', args: 'right' },
+  { id: 'okkey', name: { en: 'OK', es: 'OK', vi: 'OK' }, icon: '✅', color: '#35d07f', cmd: 'builtin:keys', args: 'enter' },
+  { id: 'backkey', name: { en: 'Back', es: 'Atrás', vi: 'Quay lại' }, icon: '↩️', color: '#8794a9', cmd: 'builtin:keys', args: 'alt+left' },
+  { id: 'spacekey', name: { en: 'Pause (space)', es: 'Pausa (espacio)', vi: 'Tạm dừng (dấu cách)' }, icon: '⏸️', color: '#8794a9', cmd: 'builtin:keys', args: 'space' },
+  { id: 'sleepnow', name: { en: 'Sleep the PC', es: 'Dormir la PC', vi: 'Cho PC ngủ' }, icon: '🛏️', color: '#c5a4ff', cmd: 'rundll32.exe', args: 'powrprof.dll,SetSuspendState 0,1,0', win: true },
+  { id: 'sleep', name: { en: 'Sleep', es: 'Dormir', vi: 'Ngủ' }, icon: '🌙', color: '#c5a4ff', cmd: 'builtin:monitor-off', longPress: 'sleepnow', win: true },
+  { id: 'nextvideo', name: { en: 'Next video', es: 'Próximo video', vi: 'Video tiếp theo' }, icon: '⏭️', color: '#ef4444', cmd: 'builtin:keys', args: 'shift+n' },
+  { id: 'ytfull', name: { en: 'YouTube full screen', es: 'YouTube completo', vi: 'YouTube toàn màn hình' }, icon: '⛶', color: '#ef4444', cmd: 'builtin:keys', args: 'f' },
+];
+
+function renderActionPack() {
+  const rb = $('remoteSetup');
+  if (rb && !rb.onclick) rb.onclick = setupRemotePanel;
+  const box = $('actionPack');
+  if (!box) return;
+  const lang = window.PhoneBoxI18n ? window.PhoneBoxI18n.getLang() : 'en';
+  const nameOf = (a) => a.name[lang] || a.name[String(lang).split('-')[0]] || a.name.en;
+  const offered = ACTION_PACK.filter((a) => !a.win || osName === 'windows');
+  const have = new Set(cfg.shortcuts.map((s) => s.id));
+  const add = (list) => {
+    for (const { win, name, ...a } of list) if (!cfg.shortcuts.some((s) => s.id === a.id)) cfg.shortcuts.push({ ...structuredClone(a), label: nameOf({ name }) });
+    renderDeck(); changed();
+  };
+  const missing = offered.filter((a) => !have.has(a.id));
+  box.replaceChildren(
+    ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? undefined : (a.args || a.cmd), onclick: () => add([a]) },
+      rich(`${a.icon} ${nameOf(a)}`))),
+    h('button', { class: 'btn primary', disabled: !missing.length, onclick: () => add(missing) },
+      missing.length ? t('s.k.pack.addAll', { n: missing.length }) : t('s.k.pack.allAdded')));
+}
+
+// Settings › Shortcuts › Remote control panel: the approved "remote" layout in one step. Adds the keys it needs (an id
+// already used is left alone), three pages after the existing ones, the Remote theme and landscape. Nothing is removed.
+const REMOTE_HOME = ['youtube', 'ytmusic', 'stremio', 'netflix', 'cinema', 'playpause', 'voldown', 'volup', 'sleep'];
+const REMOTE_ARROWS = ['backkey', 'arrowup', 'spacekey', 'arrowleft', 'okkey', 'arrowright', 'voldown', 'arrowdown', 'volup'];
+function setupRemotePanel() {
+  const lang = window.PhoneBoxI18n ? window.PhoneBoxI18n.getLang() : 'en';
+  const nameOf = (a) => a.name[lang] || a.name[String(lang).split('-')[0]] || a.name.en;
+  const want = new Set([...REMOTE_HOME, ...REMOTE_ARROWS, 'sleepnow']);
+  for (const { win, name, ...a } of ACTION_PACK) {
+    if (!want.has(a.id) || (win && osName !== 'windows') || cfg.shortcuts.some((s) => s.id === a.id)) continue;
+    cfg.shortcuts.push({ ...structuredClone(a), label: nameOf({ name }) });
+  }
+  const have = new Set(cfg.shortcuts.map((s) => s.id));
+  const keys = (ids) => ids.filter((id) => have.has(id));
+  const page = (title, icon, widgets) => {
+    for (const w of widgets) w.options = { ...defaultOptions(w.type), ...(w.options || {}) };
+    cfg.pages.push({ id: '', title, icon, enabled: true, widgets });
+  };
+  const first = cfg.pages.length;
+  page(t('s.k.remote.home'), '🏠', [
+    { type: 'clock', x: 0, y: 0, w: 5, h: 4, options: { status: false, weather: true, date: true } },
+    { type: 'audio-outputs', x: 0, y: 4, w: 5, h: 2, options: { layout: 'horizontal' } },
+    { type: 'shortcuts', x: 5, y: 0, w: 7, h: 6, options: { columns: 3, ids: keys(REMOTE_HOME) } },
+  ]);
+  page(t('s.k.remote.arrows'), '⌨️', [
+    { type: 'shortcuts', x: 2, y: 0, w: 8, h: 6, options: { columns: 3, ids: keys(REMOTE_ARROWS) } },
+  ]);
+  page(t('s.k.remote.mouse'), '🖱️', [
+    { type: 'trackpad', x: 0, y: 0, w: 12, h: 6, options: { control: true } },
+  ]);
+  cfg.display.theme = 'remote';
+  cfg.display.orientation = 'landscape';
+  selPage = first; selWidget = -1;
+  document.querySelectorAll('[data-bind="display.theme"]').forEach((el) => { el.value = 'remote'; });
+  document.querySelectorAll('[data-bind="display.orientation"]').forEach((el) => { el.value = 'landscape'; });
+  renderDeck(); renderPages(); changed();
+  const b = $('remoteSetup');
+  if (b) { b.disabled = true; b.textContent = t('s.k.remote.done'); }
 }
 
 function addShortcut() {
