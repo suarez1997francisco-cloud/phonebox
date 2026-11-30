@@ -40,6 +40,7 @@ public sealed class ActionStepsTests : IDisposable
     [InlineData("focus:")]
     [InlineData("close:.exe")]
     [InlineData("open:")]
+    [InlineData("output:")]
     public void ABadValueStopsTheMacroBeforeAnyStepRuns(string bad)
     {
         Assert.NotNull(Macro("keys:a", bad));

@@ -193,6 +193,12 @@ if (portProblem is "in-use" or "reserved")
     PhoneDevices.Mic = app.Services.GetRequiredService<PhoneMic>();
 }
 
+{
+    // the macro step output: (switch speakers / headphones / TV) goes through the Control Deck's audio devices
+    var deckForSteps = app.Services.GetRequiredService<ControlDeck>();
+    ActionSteps.Output = deckForSteps.SwitchOutput;
+}
+
 var adbReverse = app.Services.GetRequiredService<AdbReverse>();
 Shortcuts.OnLocked = cfgNow =>
 {

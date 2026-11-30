@@ -44,6 +44,16 @@ public sealed class ControlDeckCommandTests
     }
 
     [Fact]
+    public void TheOutputStepSwitchesByNameOrToTheNextOutput()
+    {
+        using var f=new Fixture();
+        Assert.Null(f.Deck.SwitchOutput("HEAD"));
+        Assert.Null(f.Deck.SwitchOutput("next"));      // after Speaker (the default) comes Headset; the microphone is no output
+        Assert.NotNull(f.Deck.SwitchOutput("tv"));
+        Assert.Equal(["default:headset:","default:headset:"],f.Native.Writes);
+    }
+
+    [Fact]
     public async Task APowerPlanChosenOnThePhoneIsShownActiveAtOnce()
     {
         using var f=new Fixture();

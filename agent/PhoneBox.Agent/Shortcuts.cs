@@ -312,8 +312,8 @@ public static class Shortcuts
                                 var other = cfg?.Shortcuts.FirstOrDefault(s => s.Id == value) ?? throw new InvalidOperationException($"no such shortcut: {value}");
                                 if (RunCore(cfg, other, log, push, audio, depth + 1) is { } err) throw new InvalidOperationException(err);
                                 break;
-                            case "open" or "focus" or "close" or "volume" or "media": ActionSteps.Run(kind, value, audio); break;
-                            default: throw new InvalidOperationException($"unknown macro step \"{step}\" (use keys:, text:, clipboard:, paste:, wait:, open:, focus:, close:, volume:, media:, shortcut: or if: … else … endif)");
+                            case "open" or "focus" or "close" or "volume" or "media" or "output": ActionSteps.Run(kind, value, audio); break;
+                            default: throw new InvalidOperationException($"unknown macro step \"{step}\" (use keys:, text:, clipboard:, paste:, wait:, open:, focus:, close:, volume:, media:, output:, shortcut: or if: … else … endif)");
                         }
                         Thread.Sleep(40);
                     }

@@ -10,6 +10,7 @@ namespace PhoneBox.Agent;
 ///   close:name       asks a running program's windows to close (like clicking X; never kills it)
 ///   volume:50        sets the computer's volume; volume:+5 / volume:-5 steps it; volume:mute toggles mute
 ///   media:play       media keys: play / pause / playpause / next / prev
+///   output:tv        makes the sound output whose name contains "tv" the default; output:next goes to the next one
 /// Each throws with a short reason when it cannot do its part, so the macro stops there.
 /// </summary>
 internal static class ActionSteps
@@ -17,12 +18,15 @@ internal static class ActionSteps
     /// <summary>Tests record what a step would do instead of doing it.</summary>
     internal static Action<string, string>? Test;
 
-    internal static readonly string[] Kinds = ["open", "focus", "close", "volume", "media"];
+    internal static readonly string[] Kinds = ["open", "focus", "close", "volume", "media", "output"];
+
+    /// <summary>Switches the sound output (set by the agent to the Control Deck's); null in tests and tools without one.</summary>
+    internal static Func<string, string?>? Output;
 
     /// <summary>Checks a step's value before any step of the macro runs; null when it is fine.</summary>
     internal static string? Check(string kind, string value) => kind switch
     {
-        "open" or "focus" or "close" when value.Length == 0 => $"\"{kind}:\" needs a value",
+        "open" or "focus" or "close" or "output" when value.Length == 0 => $"\"{kind}:\" needs a value",
         "focus" or "close" when ProgramName(value).Length == 0 => $"\"{kind}:\" needs a program name",
         "volume" when ParseVolume(value) is null => "\"volume:\" takes 0 to 100, +N, -N or mute",
         "media" when MediaKey(value) is null => "\"media:\" takes play, pause, playpause, next or prev",
@@ -52,6 +56,10 @@ internal static class ActionSteps
                 break;
             case "media":
                 KeySender.SendKeys(MediaKey(value)!);
+                break;
+            case "output":
+                if ((Output ?? throw new InvalidOperationException("switching the sound output is not available")) (value) is { } why)
+                    throw new InvalidOperationException(why);
                 break;
         }
     }
