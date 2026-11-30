@@ -61,7 +61,7 @@ internal static class ActionSteps
         var v = value.Trim().ToLowerInvariant();
         if (v == "mute") return (null, 0, true);
         if (v.Length > 1 && v[0] is '+' or '-' && int.TryParse(v[1..], out var d) && d is > 0 and <= 100) return (null, v[0] == '+' ? d : -d, false);
-        if (int.TryParse(v, out var n) && n is >= 0 and <= 100) return (n, 0, false);
+        if (v.Length > 0 && char.IsAsciiDigit(v[0]) && int.TryParse(v, out var n) && n is >= 0 and <= 100) return (n, 0, false);
         return null;
     }
 

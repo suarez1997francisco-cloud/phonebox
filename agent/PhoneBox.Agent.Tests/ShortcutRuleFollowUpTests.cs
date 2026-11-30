@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -38,7 +39,10 @@ public sealed class ShortcutRuleFollowUpTests : IDisposable
         var cfg = new AgentConfig { Shortcuts = [lamp, macro] };
         var audio = new AudioControl(() => null);
 
-        Assert.IsType<Ok>(Program.RunShortcutForPhone(cfg, macro.Id, NullLogger.Instance, _push, audio)); // switches the lamp on
+        // switches the lamp on: 200 with { ok, ms }
+        var done = Program.RunShortcutForPhone(cfg, macro.Id, NullLogger.Instance, _push, audio);
+        Assert.Equal(200, Assert.IsAssignableFrom<IStatusCodeHttpResult>(done).StatusCode ?? 200);
+        Assert.True(JsonSerializer.SerializeToElement(Assert.IsAssignableFrom<IValueHttpResult>(done).Value).GetProperty("ok").GetBoolean());
         var failed = Assert.IsType<ProblemHttpResult>(Program.RunShortcutForPhone(cfg, macro.Id, NullLogger.Instance, _push, audio));
         Assert.DoesNotContain("secret_off_key", failed.ProblemDetails.Detail ?? "");
         Assert.DoesNotContain("secret_off_key", failed.ProblemDetails.Title ?? "");
