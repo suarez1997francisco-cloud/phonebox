@@ -563,8 +563,8 @@ nav a.on::before { color: var(--accent); }
       <h2 data-i18n="s.nav.shortcuts">Shortcuts</h2>
       <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p>
       <div class="card">
-        <h3>Acciones listas</h3>
-        <p class="hint">Un toque agrega la tecla a tu panel (después tocá Guardar). Multimedia, ventanas, sitios de video y macros de varios pasos.</p>
+        <h3 data-i18n="s.k.pack.title">Ready-made actions</h3>
+        <p class="hint" data-i18n="s.k.pack.hint">One tap adds the key to your panel (then press Save): media, windows, video sites and multi-step macros.</p>
         <div class="presets" id="actionPack"></div>
       </div>
       <div class="deck" id="deck"></div>
@@ -3780,45 +3780,49 @@ function renderDeck() {
 }
 
 // Ready-made keys: one tap adds it (an id already used is left alone). win: Windows only (its keys or addresses).
+// name: the key's label in the settings language (English for the others); once added, the label is the user's own text.
 const ACTION_PACK = [
-  { id: 'playpause', label: 'Play / pausa', icon: '⏯️', color: '#22c55e', cmd: 'builtin:keys', args: 'playpause' },
-  { id: 'nexttrack', label: 'Siguiente', icon: '⏭️', color: '#22c55e', cmd: 'builtin:keys', args: 'nexttrack' },
-  { id: 'prevtrack', label: 'Anterior', icon: '⏮️', color: '#22c55e', cmd: 'builtin:keys', args: 'prevtrack' },
-  { id: 'volup', label: 'Subir volumen', icon: '🔊', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumeup' },
-  { id: 'voldown', label: 'Bajar volumen', icon: '🔉', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumedown' },
-  { id: 'fullscreen', label: 'Pantalla completa', icon: '🖥️', color: '#6366f1', cmd: 'builtin:keys', args: 'f11' },
-  { id: 'seekfwd', label: 'Adelantar', icon: '⏩', color: '#a855f7', cmd: 'builtin:keys', args: 'right' },
-  { id: 'seekback', label: 'Atrasar', icon: '⏪', color: '#a855f7', cmd: 'builtin:keys', args: 'left' },
-  { id: 'switchwin', label: 'Cambiar ventana', icon: '🔀', color: '#64748b', cmd: 'builtin:keys', args: 'alt+tab' },
-  { id: 'closewin', label: 'Cerrar ventana', icon: '❌', color: '#ef4444', cmd: 'builtin:keys', args: 'alt+f4', win: true },
-  { id: 'desktop', label: 'Escritorio', icon: '🏠', color: '#64748b', cmd: 'builtin:keys', args: 'win+d', win: true },
-  { id: 'taskview', label: 'Ver ventanas', icon: '🗂️', color: '#64748b', cmd: 'builtin:keys', args: 'win+tab', win: true },
-  { id: 'screenshot', label: 'Captura', icon: '📸', color: '#14b8a6', cmd: 'builtin:keys', args: 'win+shift+s', win: true },
-  { id: 'copy', label: 'Copiar', icon: '📋', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+c' },
-  { id: 'paste', label: 'Pegar', icon: '📌', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+v' },
-  { id: 'youtube', label: 'YouTube', icon: '▶️', color: '#ef4444', cmd: 'https://www.youtube.com' },
-  { id: 'netflix', label: 'Netflix', icon: '🎬', color: '#b91c1c', cmd: 'https://www.netflix.com' },
-  { id: 'twitch', label: 'Twitch', icon: '🎮', color: '#a855f7', cmd: 'https://www.twitch.tv' },
-  { id: 'cinema', label: 'Modo cine', icon: '🍿', color: '#f59e0b', cmd: 'builtin:macro',
+  { id: 'playpause', name: { en: 'Play / pause', es: 'Play / pausa', vi: 'Phát / tạm dừng' }, icon: '⏯️', color: '#22c55e', cmd: 'builtin:keys', args: 'playpause' },
+  { id: 'nexttrack', name: { en: 'Next', es: 'Siguiente', vi: 'Bài tiếp' }, icon: '⏭️', color: '#22c55e', cmd: 'builtin:keys', args: 'nexttrack' },
+  { id: 'prevtrack', name: { en: 'Previous', es: 'Anterior', vi: 'Bài trước' }, icon: '⏮️', color: '#22c55e', cmd: 'builtin:keys', args: 'prevtrack' },
+  { id: 'volup', name: { en: 'Volume up', es: 'Subir volumen', vi: 'Tăng âm lượng' }, icon: '🔊', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumeup' },
+  { id: 'voldown', name: { en: 'Volume down', es: 'Bajar volumen', vi: 'Giảm âm lượng' }, icon: '🔉', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumedown' },
+  { id: 'fullscreen', name: { en: 'Full screen', es: 'Pantalla completa', vi: 'Toàn màn hình' }, icon: '🖥️', color: '#6366f1', cmd: 'builtin:keys', args: 'f11' },
+  { id: 'seekfwd', name: { en: 'Forward', es: 'Adelantar', vi: 'Tua tới' }, icon: '⏩', color: '#a855f7', cmd: 'builtin:keys', args: 'right' },
+  { id: 'seekback', name: { en: 'Back', es: 'Atrasar', vi: 'Tua lùi' }, icon: '⏪', color: '#a855f7', cmd: 'builtin:keys', args: 'left' },
+  { id: 'switchwin', name: { en: 'Switch window', es: 'Cambiar ventana', vi: 'Đổi cửa sổ' }, icon: '🔀', color: '#64748b', cmd: 'builtin:keys', args: 'alt+tab' },
+  { id: 'closewin', name: { en: 'Close window', es: 'Cerrar ventana', vi: 'Đóng cửa sổ' }, icon: '❌', color: '#ef4444', cmd: 'builtin:keys', args: 'alt+f4', win: true },
+  { id: 'desktop', name: { en: 'Desktop', es: 'Escritorio', vi: 'Màn hình nền' }, icon: '🏠', color: '#64748b', cmd: 'builtin:keys', args: 'win+d', win: true },
+  { id: 'taskview', name: { en: 'All windows', es: 'Ver ventanas', vi: 'Xem các cửa sổ' }, icon: '🗂️', color: '#64748b', cmd: 'builtin:keys', args: 'win+tab', win: true },
+  { id: 'screenshot', name: { en: 'Screenshot', es: 'Captura', vi: 'Chụp màn hình' }, icon: '📸', color: '#14b8a6', cmd: 'builtin:keys', args: 'win+shift+s', win: true },
+  { id: 'copy', name: { en: 'Copy', es: 'Copiar', vi: 'Sao chép' }, icon: '📋', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+c' },
+  { id: 'paste', name: { en: 'Paste', es: 'Pegar', vi: 'Dán' }, icon: '📌', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+v' },
+  { id: 'youtube', name: { en: 'YouTube', es: 'YouTube', vi: 'YouTube' }, icon: '▶️', color: '#ef4444', cmd: 'https://www.youtube.com' },
+  { id: 'netflix', name: { en: 'Netflix', es: 'Netflix', vi: 'Netflix' }, icon: '🎬', color: '#b91c1c', cmd: 'https://www.netflix.com' },
+  { id: 'twitch', name: { en: 'Twitch', es: 'Twitch', vi: 'Twitch' }, icon: '🎮', color: '#a855f7', cmd: 'https://www.twitch.tv' },
+  { id: 'cinema', name: { en: 'Cinema mode', es: 'Modo cine', vi: 'Chế độ rạp phim' }, icon: '🍿', color: '#f59e0b', cmd: 'builtin:macro',
     steps: ['open:https://www.youtube.com', 'wait:3000', 'volume:70', 'keys:f11'] },
-  { id: 'nextvideo', label: 'Próximo video', icon: '⏭️', color: '#ef4444', cmd: 'builtin:keys', args: 'shift+n' },
-  { id: 'ytfull', label: 'YouTube completo', icon: '⛶', color: '#ef4444', cmd: 'builtin:keys', args: 'f' },
+  { id: 'nextvideo', name: { en: 'Next video', es: 'Próximo video', vi: 'Video tiếp theo' }, icon: '⏭️', color: '#ef4444', cmd: 'builtin:keys', args: 'shift+n' },
+  { id: 'ytfull', name: { en: 'YouTube full screen', es: 'YouTube completo', vi: 'YouTube toàn màn hình' }, icon: '⛶', color: '#ef4444', cmd: 'builtin:keys', args: 'f' },
 ];
 
 function renderActionPack() {
   const box = $('actionPack');
   if (!box) return;
+  const lang = window.PhoneBoxI18n ? window.PhoneBoxI18n.getLang() : 'en';
+  const nameOf = (a) => a.name[lang] || a.name[String(lang).split('-')[0]] || a.name.en;
   const offered = ACTION_PACK.filter((a) => !a.win || osName === 'windows');
   const have = new Set(cfg.shortcuts.map((s) => s.id));
   const add = (list) => {
-    for (const { win, ...a } of list) if (!cfg.shortcuts.some((s) => s.id === a.id)) cfg.shortcuts.push(structuredClone(a));
+    for (const { win, name, ...a } of list) if (!cfg.shortcuts.some((s) => s.id === a.id)) cfg.shortcuts.push({ ...structuredClone(a), label: nameOf({ name }) });
     renderDeck(); changed();
   };
   const missing = offered.filter((a) => !have.has(a.id));
   box.replaceChildren(
-    ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? a.steps.join(' → ') : (a.args || a.cmd), onclick: () => add([a]) },
-      rich(`${a.icon} ${a.label}`))),
-    h('button', { class: 'btn primary', disabled: !missing.length, onclick: () => add(missing) }, missing.length ? `Agregar todas (${missing.length})` : 'Ya están todas'));
+    ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? a.steps.join(' > ') : (a.args || a.cmd), onclick: () => add([a]) },
+      rich(`${a.icon} ${nameOf(a)}`))),
+    h('button', { class: 'btn primary', disabled: !missing.length, onclick: () => add(missing) },
+      missing.length ? t('s.k.pack.addAll', { n: missing.length }) : t('s.k.pack.allAdded')));
 }
 
 function addShortcut() {

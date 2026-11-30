@@ -14049,6 +14049,154 @@
     if (data.catalog) CATALOG[lang] = { ...CATALOG[lang], ...data.catalog };
     if (data.panel) PANEL[lang] = { ...PANEL[lang], ...data.panel };
   }
+  // Settings › Shortcuts › Ready-made actions
+  const ACTION_PACK_STRINGS = {
+    "en": {
+      "s.k.pack.title": "Ready-made actions",
+      "s.k.pack.hint": "One tap adds the key to your panel (then press Save): media, windows, video sites and multi-step macros.",
+      "s.k.pack.addAll": "Add all ({n})",
+      "s.k.pack.allAdded": "All added"
+    },
+    "tr": {
+      "s.k.pack.title": "Hazır eylemler",
+      "s.k.pack.hint": "Tek dokunuş tuşu panele ekler (sonra Kaydet'e basın): medya, pencereler, video siteleri ve çok adımlı makrolar.",
+      "s.k.pack.addAll": "Hepsini ekle ({n})",
+      "s.k.pack.allAdded": "Hepsi eklendi"
+    },
+    "de": {
+      "s.k.pack.title": "Fertige Aktionen",
+      "s.k.pack.hint": "Ein Tippen fügt die Taste deinem Panel hinzu (danach Speichern): Medien, Fenster, Videoseiten und mehrstufige Makros.",
+      "s.k.pack.addAll": "Alle hinzufügen ({n})",
+      "s.k.pack.allAdded": "Alle hinzugefügt"
+    },
+    "fr": {
+      "s.k.pack.title": "Actions prêtes",
+      "s.k.pack.hint": "Un appui ajoute la touche à votre panneau (puis Enregistrer) : médias, fenêtres, sites vidéo et macros en plusieurs étapes.",
+      "s.k.pack.addAll": "Tout ajouter ({n})",
+      "s.k.pack.allAdded": "Tout est ajouté"
+    },
+    "es": {
+      "s.k.pack.title": "Acciones listas",
+      "s.k.pack.hint": "Un toque agrega la tecla a tu panel (después tocá Guardar): multimedia, ventanas, sitios de video y macros de varios pasos.",
+      "s.k.pack.addAll": "Agregar todas ({n})",
+      "s.k.pack.allAdded": "Ya están todas"
+    },
+    "it": {
+      "s.k.pack.title": "Azioni pronte",
+      "s.k.pack.hint": "Un tocco aggiunge il tasto al pannello (poi premi Salva): media, finestre, siti video e macro a più passaggi.",
+      "s.k.pack.addAll": "Aggiungi tutte ({n})",
+      "s.k.pack.allAdded": "Tutte aggiunte"
+    },
+    "pt": {
+      "s.k.pack.title": "Ações prontas",
+      "s.k.pack.hint": "Um toque adiciona a tecla ao painel (depois prima Guardar): multimédia, janelas, sites de vídeo e macros de vários passos.",
+      "s.k.pack.addAll": "Adicionar todas ({n})",
+      "s.k.pack.allAdded": "Todas adicionadas"
+    },
+    "pt-BR": {
+      "s.k.pack.title": "Ações prontas",
+      "s.k.pack.hint": "Um toque adiciona a tecla ao painel (depois clique em Salvar): mídia, janelas, sites de vídeo e macros de vários passos.",
+      "s.k.pack.addAll": "Adicionar todas ({n})",
+      "s.k.pack.allAdded": "Todas adicionadas"
+    },
+    "ro": {
+      "s.k.pack.title": "Acțiuni gata făcute",
+      "s.k.pack.hint": "O atingere adaugă tasta în panou (apoi apasă Salvează): media, ferestre, site-uri video și macrocomenzi în mai mulți pași.",
+      "s.k.pack.addAll": "Adaugă toate ({n})",
+      "s.k.pack.allAdded": "Toate au fost adăugate"
+    },
+    "nl": {
+      "s.k.pack.title": "Kant-en-klare acties",
+      "s.k.pack.hint": "Eén tik voegt de toets toe aan je paneel (druk daarna op Opslaan): media, vensters, videosites en macro's met meerdere stappen.",
+      "s.k.pack.addAll": "Alles toevoegen ({n})",
+      "s.k.pack.allAdded": "Alles toegevoegd"
+    },
+    "pl": {
+      "s.k.pack.title": "Gotowe akcje",
+      "s.k.pack.hint": "Jedno dotknięcie dodaje klawisz do panelu (potem naciśnij Zapisz): multimedia, okna, serwisy wideo i makra wieloetapowe.",
+      "s.k.pack.addAll": "Dodaj wszystkie ({n})",
+      "s.k.pack.allAdded": "Wszystkie dodane"
+    },
+    "ru": {
+      "s.k.pack.title": "Готовые действия",
+      "s.k.pack.hint": "Одно нажатие добавляет клавишу на панель (затем нажмите «Сохранить»): медиа, окна, видеосайты и многошаговые макросы.",
+      "s.k.pack.addAll": "Добавить все ({n})",
+      "s.k.pack.allAdded": "Все добавлены"
+    },
+    "el": {
+      "s.k.pack.title": "Έτοιμες ενέργειες",
+      "s.k.pack.hint": "Ένα πάτημα προσθέτει το πλήκτρο στον πίνακα (μετά πατήστε Αποθήκευση): πολυμέσα, παράθυρα, ιστότοποι βίντεο και μακροεντολές πολλών βημάτων.",
+      "s.k.pack.addAll": "Προσθήκη όλων ({n})",
+      "s.k.pack.allAdded": "Προστέθηκαν όλα"
+    },
+    "vi": {
+      "s.k.pack.title": "Hành động có sẵn",
+      "s.k.pack.hint": "Một lần chạm thêm phím vào bảng điều khiển (sau đó nhấn Lưu): đa phương tiện, cửa sổ, trang video và macro nhiều bước.",
+      "s.k.pack.addAll": "Thêm tất cả ({n})",
+      "s.k.pack.allAdded": "Đã thêm tất cả"
+    },
+    "zh": {
+      "s.k.pack.title": "现成操作",
+      "s.k.pack.hint": "点一下即可把按键加到面板（然后点保存）：媒体、窗口、视频网站和多步宏。",
+      "s.k.pack.addAll": "全部添加（{n}）",
+      "s.k.pack.allAdded": "已全部添加"
+    },
+    "ja": {
+      "s.k.pack.title": "すぐ使えるアクション",
+      "s.k.pack.hint": "タップするとキーがパネルに追加されます（その後「保存」）：メディア、ウィンドウ、動画サイト、複数ステップのマクロ。",
+      "s.k.pack.addAll": "すべて追加（{n}）",
+      "s.k.pack.allAdded": "すべて追加済み"
+    },
+    "ko": {
+      "s.k.pack.title": "바로 쓰는 동작",
+      "s.k.pack.hint": "한 번 누르면 키가 패널에 추가됩니다(그다음 저장): 미디어, 창, 동영상 사이트, 여러 단계 매크로.",
+      "s.k.pack.addAll": "모두 추가 ({n})",
+      "s.k.pack.allAdded": "모두 추가됨"
+    },
+    "id": {
+      "s.k.pack.title": "Aksi siap pakai",
+      "s.k.pack.hint": "Sekali ketuk menambahkan tombol ke panel (lalu tekan Simpan): media, jendela, situs video, dan makro beberapa langkah.",
+      "s.k.pack.addAll": "Tambah semua ({n})",
+      "s.k.pack.allAdded": "Semua sudah ditambahkan"
+    },
+    "th": {
+      "s.k.pack.title": "การทำงานสำเร็จรูป",
+      "s.k.pack.hint": "แตะครั้งเดียวเพื่อเพิ่มปุ่มลงในแผง (แล้วกดบันทึก): สื่อ หน้าต่าง เว็บวิดีโอ และมาโครหลายขั้นตอน",
+      "s.k.pack.addAll": "เพิ่มทั้งหมด ({n})",
+      "s.k.pack.allAdded": "เพิ่มครบแล้ว"
+    },
+    "uk": {
+      "s.k.pack.title": "Готові дії",
+      "s.k.pack.hint": "Одне натискання додає клавішу на панель (потім натисніть «Зберегти»): медіа, вікна, відеосайти та багатокрокові макроси.",
+      "s.k.pack.addAll": "Додати всі ({n})",
+      "s.k.pack.allAdded": "Усі додано"
+    },
+    "hi": {
+      "s.k.pack.title": "तैयार कार्य",
+      "s.k.pack.hint": "एक टैप से कुंजी पैनल में जुड़ जाती है (फिर सहेजें दबाएँ): मीडिया, विंडो, वीडियो साइटें और कई चरणों वाले मैक्रो।",
+      "s.k.pack.addAll": "सभी जोड़ें ({n})",
+      "s.k.pack.allAdded": "सभी जुड़ गए"
+    },
+    "cs": {
+      "s.k.pack.title": "Hotové akce",
+      "s.k.pack.hint": "Jedním klepnutím přidáte klávesu na panel (pak stiskněte Uložit): média, okna, video weby a vícekroková makra.",
+      "s.k.pack.addAll": "Přidat vše ({n})",
+      "s.k.pack.allAdded": "Vše přidáno"
+    },
+    "ar": {
+      "s.k.pack.title": "إجراءات جاهزة",
+      "s.k.pack.hint": "نقرة واحدة تضيف المفتاح إلى اللوحة (ثم اضغط حفظ): الوسائط والنوافذ ومواقع الفيديو ووحدات الماكرو متعددة الخطوات.",
+      "s.k.pack.addAll": "إضافة الكل ({n})",
+      "s.k.pack.allAdded": "تمت إضافة الكل"
+    },
+    "zh-Hant": {
+      "s.k.pack.title": "現成動作",
+      "s.k.pack.hint": "點一下即可把按鍵加到面板（然後按儲存）：媒體、視窗、影片網站和多步驟巨集。",
+      "s.k.pack.addAll": "全部新增（{n}）",
+      "s.k.pack.allAdded": "已全部新增"
+    }
+  };
+  for (const [lang, entries] of Object.entries(ACTION_PACK_STRINGS)) STRINGS[lang] = { ...STRINGS[lang], ...entries };
   const STOCK_CATALOG = {
     "en": {
       "Some data may be stale": "Some data may be stale",
