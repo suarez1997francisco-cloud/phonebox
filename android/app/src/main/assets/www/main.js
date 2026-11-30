@@ -19,6 +19,7 @@ import './widgets/camera.js';
 import './widgets/spectrum.js';
 import './widgets/steam-library.js';
 import './widgets/lyrics.js';
+import './widgets/prayer-times.js';
 
 // PhoneBox desk panel. Pages are grids of widgets, designed in the agent's settings page.
 // A phone is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets.
@@ -1502,8 +1503,9 @@ export function renderApproval() {
     const countdown = Math.max(0, Math.min(60, cfg.opencode?.alwaysCountdownSec ?? 10));
     if (countdown > 0 && a.kind !== 'question' && a.always) startAlwaysCountdown(countdown); else stopAlwaysCountdown();
   }
-  // A question from Claude is answered at the PC (the terminal shows it); the phone only tells you it is waiting.
-  // OpenCode questions carry their answers, so the phone can send the pick — or a typed answer when allowed.
+  // A question that carries its answers (OpenCode's, or Claude Code's with "Answer Claude Code's questions on the phone"
+  // on) lets the phone send the pick — or a typed answer when allowed. Any other question is answered at the PC; the phone
+  // only tells you it is waiting.
   const asking = a.kind === 'question';
   const options = asking && Array.isArray(a.options) ? a.options : [];
   $('apAllow').hidden = $('apDeny').hidden = asking;
@@ -1564,7 +1566,7 @@ export function renderApproval() {
   tickApproval();
 }
 
-// Agent questions (OpenCode forms): one button per answer. Built only when the card changes, so the five-second list
+// Agent questions (OpenCode forms, Claude Code questions): one button per answer. Built only when the card changes, so the five-second list
 // poll never rebuilds the buttons mid-tap or disturbs the typed answer.
 function renderChoices(a) {
   const wrap = $('apChoices');
@@ -1623,7 +1625,9 @@ export function tickApproval() {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   };
-  $('apTime').textContent = a.kind === 'question' ? (a.reply ? '' : t('panel.answerInTerminal'))
+  // a question that offers its choices here is answered here (an answer at the PC removes the card): no terminal line
+  const choices = Array.isArray(a.options) && a.options.length > 0;
+  $('apTime').textContent = a.kind === 'question' ? (a.reply || choices ? '' : t('panel.answerInTerminal'))
     : left > 0 ? t('panel.askedInTerminalIn', { time: mmss(left) })
     : t('panel.askingInTerminal');
   if (left <= 0 && !lockedCard()) {
@@ -1814,7 +1818,7 @@ export function handleEvent(e) {
 export const WIDGET_ICONS = { camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', steam: '👥', 'steam-activity': '🔔', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🔤', clock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙',
   github: '🐙', processes: '⚙️', shortcuts: '🎛️', button: '🔘', worldclock: '🌍', calendar: '📅', pomodoro: '🍅', focushistory: '📈', countdown: '⏳', note: '📝', command: '💻',
   push: '📡', mqtt: '🛰️', inbox: '📬', label: '🔤', analog: '🕰️', progress: '📆', stopwatch: '⏱️', timer: '⏲️', counter: '🔢', breathe: '🫁', quote: '💬',
-  checklist: '✅', battery: '🔋', topprocs: '🔥', quotaring: '🎯', volume: '🔊', sun: '🌅', air: '🍃', hackernews: '📰', hadash: '🏡', feeds: '🗞️', photos: '🖼️', exchange: '💱', crypto: '🪙', image: '🖼️', pcswitch: '🖥️', pagebuttons: '🧭', 'plex-queue': '🎛️', 'plex-playlists': '🎶' };
+  checklist: '✅', battery: '🔋', topprocs: '🔥', quotaring: '🎯', volume: '🔊', sun: '🌅', air: '🍃', 'prayer-times': '🕌', hackernews: '📰', hadash: '🏡', feeds: '🗞️', photos: '🖼️', exchange: '💱', crypto: '🪙', image: '🖼️', pcswitch: '🖥️', pagebuttons: '🧭', 'plex-queue': '🎛️', 'plex-playlists': '🎶' };
 
 // ================================================================= pages
 export const pager = $('pager');

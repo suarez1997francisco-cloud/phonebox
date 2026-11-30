@@ -18,7 +18,7 @@
   // chat's title on the phone (without it only the folder name is shown and no title is read); "shareConversation" lets the phone
   // open a session's recent messages and steps (nothing is read from a chat file and nothing is sent). Windows: "watchWsl" also shows the sessions
   // of Claude Code inside the running WSL distros, and uses its sign-in there for the quota when Windows has none (off by default).
-  "claude": { "shareSessionTitles": false, "shareConversation": false, "replyOnStop": false, "watchWsl": false, "extraCredentialDirs": [] },
+  "claude": { "shareSessionTitles": false, "shareConversation": false, "replyOnStop": false, "answerQuestions": false, "typedAnswers": false, "watchWsl": false, "extraCredentialDirs": [] },
 
   // Phone bridge (macOS): all off, because they move what you copy and the text of your messages between this computer and the
   // paired phone; the PhoneBox app has its own switch too, and both must be on. "clipboard" shares copied text both ways;
@@ -80,7 +80,7 @@
 
   // Plex music control (Caldera Amp or another Plex Companion player): the server address and token, and the player address.
   // None of these go to the phone; the token is sent only to the server, never to the player.
-  "controls": { "plexUrl": null, "plexToken": null, "plexPlayerUrl": "http://127.0.0.1:32500", "linuxLevels": false },
+  "controls": { "plexUrl": null, "plexToken": null, "plexPlayerUrl": "http://127.0.0.1:32500", "linuxLevels": false, "linuxListening": false },
 
   // Photo frame widget: "source" is "folder" or "immich". A folder source shows "folder" (empty = off) and whether subfolders count;
   // an Immich source shows one album ("immichAlbum" is its id) of the server at "immichUrl", read with the API key "immichKey". None of these go to the phone.
