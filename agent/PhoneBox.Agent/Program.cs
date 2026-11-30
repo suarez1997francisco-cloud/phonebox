@@ -1345,6 +1345,23 @@ app.MapPost("/api/procs/kill", (string? name, int? pid, ProcessMonitor procs, Co
 app.MapPost("/api/run/{id}", (string id, bool? hold, string? value, ConfigStore cfg, PushStore push, AudioControl audio, ILogger<Program> log) =>
     RunShortcutForPhone(cfg.Get(), id, log, push, audio, hold == true, value));
 
+// A web address the phone found (a video, say), opened in this computer's default browser. Only http(s) addresses on the
+// sites in config "links.hosts" are opened; see OpenLinks.
+app.MapPost("/api/open", (string? url, ConfigStore cfg, ILogger<Program> log) =>
+{
+    if (OpenLinks.Check(cfg.Get().Links, url, out var refusal) is not { } address) return Results.BadRequest(new { error = refusal });
+    try
+    {
+        if (!OpenLinks.Open(address)) return Results.Json(new { error = "Too many addresses at once." }, statusCode: StatusCodes.Status429TooManyRequests);
+    }
+    catch (Exception ex)
+    {
+        log.LogWarning("open {Url} failed: {Msg}", address, ex.Message);
+        return Results.Problem("The browser could not be opened. The agent log on the computer has the details.");
+    }
+    return Results.Json(new { ok = true });
+});
+
 // Real icon for a shortcut: an image the user uploaded (settings page) takes priority; otherwise its program's own
 // icon, when its command is an actual file on disk. 404 when neither exists (shell addresses, protocol handlers,
 // URLs, builtin: commands, and App Execution Alias stubs with no icon of their own), so the phone shows the emoji.
@@ -1546,7 +1563,11 @@ public partial class Program
             if (!(gate ?? ValueRateGate.Shared).TryTake(id))
                 return Results.Json(new { error = $"At most {ValueRateGate.PerSecond} values a second for one shortcut." }, statusCode: StatusCodes.Status429TooManyRequests);
         }
-        return Shortcuts.Run(cfg, id, log, push, audio, hold, number) is { } error ? Results.Problem(HintOrGeneric(error)) : Results.Ok();
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        return Shortcuts.Run(cfg, id, log, push, audio, hold, number) is { } error
+            ? Results.Problem(HintOrGeneric(error))
+            // how long the computer took, so the phone can show the key as done (and how fast)
+            : Results.Json(new { ok = true, ms = (int)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds });
     }
 
     /// <summary>

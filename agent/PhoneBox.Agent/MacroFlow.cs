@@ -60,6 +60,13 @@ internal static class MacroFlow
                     if (open.Count == 0) throw new InvalidOperationException($"step {n}: endif without a matching if:");
                     open.Pop();
                     break;
+                default:
+                    // the program and sound steps check their value up front, so "volume:loud" fails before any step runs
+                    var i = step.IndexOf(':');
+                    if (i > 0 && step[..i].Trim().ToLowerInvariant() is var kind && ActionSteps.Kinds.Contains(kind)
+                        && ActionSteps.Check(kind, step[(i + 1)..].Trim()) is { } bad)
+                        throw new InvalidOperationException($"step {n}: {bad}");
+                    break;
             }
         }
         if (open.Count > 0) throw new InvalidOperationException("an if: has no endif");

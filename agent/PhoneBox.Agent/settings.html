@@ -562,6 +562,11 @@ nav a.on::before { color: var(--accent); }
     <section id="shortcuts">
       <h2 data-i18n="s.nav.shortcuts">Shortcuts</h2>
       <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p>
+      <div class="card">
+        <h3>Acciones listas</h3>
+        <p class="hint">Un toque agrega la tecla a tu panel (después tocá Guardar). Multimedia, ventanas, sitios de video y macros de varios pasos.</p>
+        <div class="presets" id="actionPack"></div>
+      </div>
       <div class="deck" id="deck"></div>
       <div class="card editor" id="editor"></div>
     </section>
@@ -3771,6 +3776,49 @@ function renderDeck() {
   });
   deck.append(h('div', { class: 'key add', onclick: addShortcut }, h('span', { class: 'ki' }, icon('plus')), h('span', { class: 'kl' }, t('s.k.newShortcut'))));
   renderEditor();
+  renderActionPack();
+}
+
+// Ready-made keys: one tap adds it (an id already used is left alone). win: Windows only (its keys or addresses).
+const ACTION_PACK = [
+  { id: 'playpause', label: 'Play / pausa', icon: '⏯️', color: '#22c55e', cmd: 'builtin:keys', args: 'playpause' },
+  { id: 'nexttrack', label: 'Siguiente', icon: '⏭️', color: '#22c55e', cmd: 'builtin:keys', args: 'nexttrack' },
+  { id: 'prevtrack', label: 'Anterior', icon: '⏮️', color: '#22c55e', cmd: 'builtin:keys', args: 'prevtrack' },
+  { id: 'volup', label: 'Subir volumen', icon: '🔊', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumeup' },
+  { id: 'voldown', label: 'Bajar volumen', icon: '🔉', color: '#0ea5e9', cmd: 'builtin:keys', args: 'volumedown' },
+  { id: 'fullscreen', label: 'Pantalla completa', icon: '🖥️', color: '#6366f1', cmd: 'builtin:keys', args: 'f11' },
+  { id: 'seekfwd', label: 'Adelantar', icon: '⏩', color: '#a855f7', cmd: 'builtin:keys', args: 'right' },
+  { id: 'seekback', label: 'Atrasar', icon: '⏪', color: '#a855f7', cmd: 'builtin:keys', args: 'left' },
+  { id: 'switchwin', label: 'Cambiar ventana', icon: '🔀', color: '#64748b', cmd: 'builtin:keys', args: 'alt+tab' },
+  { id: 'closewin', label: 'Cerrar ventana', icon: '❌', color: '#ef4444', cmd: 'builtin:keys', args: 'alt+f4', win: true },
+  { id: 'desktop', label: 'Escritorio', icon: '🏠', color: '#64748b', cmd: 'builtin:keys', args: 'win+d', win: true },
+  { id: 'taskview', label: 'Ver ventanas', icon: '🗂️', color: '#64748b', cmd: 'builtin:keys', args: 'win+tab', win: true },
+  { id: 'screenshot', label: 'Captura', icon: '📸', color: '#14b8a6', cmd: 'builtin:keys', args: 'win+shift+s', win: true },
+  { id: 'copy', label: 'Copiar', icon: '📋', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+c' },
+  { id: 'paste', label: 'Pegar', icon: '📌', color: '#9ca3af', cmd: 'builtin:keys', args: 'ctrl+v' },
+  { id: 'youtube', label: 'YouTube', icon: '▶️', color: '#ef4444', cmd: 'https://www.youtube.com' },
+  { id: 'netflix', label: 'Netflix', icon: '🎬', color: '#b91c1c', cmd: 'https://www.netflix.com' },
+  { id: 'twitch', label: 'Twitch', icon: '🎮', color: '#a855f7', cmd: 'https://www.twitch.tv' },
+  { id: 'cinema', label: 'Modo cine', icon: '🍿', color: '#f59e0b', cmd: 'builtin:macro',
+    steps: ['open:https://www.youtube.com', 'wait:3000', 'volume:70', 'keys:f11'] },
+  { id: 'nextvideo', label: 'Próximo video', icon: '⏭️', color: '#ef4444', cmd: 'builtin:keys', args: 'shift+n' },
+  { id: 'ytfull', label: 'YouTube completo', icon: '⛶', color: '#ef4444', cmd: 'builtin:keys', args: 'f' },
+];
+
+function renderActionPack() {
+  const box = $('actionPack');
+  if (!box) return;
+  const offered = ACTION_PACK.filter((a) => !a.win || osName === 'windows');
+  const have = new Set(cfg.shortcuts.map((s) => s.id));
+  const add = (list) => {
+    for (const { win, ...a } of list) if (!cfg.shortcuts.some((s) => s.id === a.id)) cfg.shortcuts.push(structuredClone(a));
+    renderDeck(); changed();
+  };
+  const missing = offered.filter((a) => !have.has(a.id));
+  box.replaceChildren(
+    ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? a.steps.join(' → ') : (a.args || a.cmd), onclick: () => add([a]) },
+      rich(`${a.icon} ${a.label}`))),
+    h('button', { class: 'btn primary', disabled: !missing.length, onclick: () => add(missing) }, missing.length ? `Agregar todas (${missing.length})` : 'Ya están todas'));
 }
 
 function addShortcut() {

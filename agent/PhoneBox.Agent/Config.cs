@@ -57,6 +57,8 @@ public sealed class AgentConfig
     public OpenCodeConfig OpenCode { get; set; } = new();
     public List<PageConfig> Pages { get; set; } = [];
     public List<Shortcut> Shortcuts { get; set; } = [];
+    /// <summary>Web addresses the phone may open in this computer's browser (POST /api/open).</summary>
+    public OpenLinksConfig Links { get; set; } = new();
     public List<RuleConfig> Rules { get; set; } = [];
     public ChargeConfig Charge { get; set; } = new();
     /// <summary>Per-phone settings when several phones use this agent: a name and which pages each one shows.</summary>
