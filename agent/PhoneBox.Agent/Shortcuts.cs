@@ -312,7 +312,8 @@ public static class Shortcuts
                                 var other = cfg?.Shortcuts.FirstOrDefault(s => s.Id == value) ?? throw new InvalidOperationException($"no such shortcut: {value}");
                                 if (RunCore(cfg, other, log, push, audio, depth + 1) is { } err) throw new InvalidOperationException(err);
                                 break;
-                            default: throw new InvalidOperationException($"unknown macro step \"{step}\" (use keys:, text:, clipboard:, paste:, wait:, shortcut: or if: … else … endif)");
+                            case "open" or "focus" or "close" or "volume" or "media" or "output": ActionSteps.Run(kind, value, audio); break;
+                            default: throw new InvalidOperationException($"unknown macro step \"{step}\" (use keys:, text:, clipboard:, paste:, wait:, open:, focus:, close:, volume:, media:, output:, shortcut: or if: … else … endif)");
                         }
                         Thread.Sleep(40);
                     }
@@ -483,7 +484,7 @@ public static class Shortcuts
     /// which lets it pass the right to come forward to any process; the app, or the launcher it starts through, then
     /// takes it when its window opens. The right ends with the user's next input.
     /// </summary>
-    private static void LetTheNewWindowComeForward()
+    internal static void LetTheNewWindowComeForward()
     {
         try { if (KeySender.NudgeInput()) AllowSetForegroundWindow(-1 /* ASFW_ANY */); } catch { }
     }

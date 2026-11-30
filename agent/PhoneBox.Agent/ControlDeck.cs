@@ -160,6 +160,30 @@ public sealed partial class ControlDeck : BackgroundService
         || session.ProcessName?.Equals(value, StringComparison.OrdinalIgnoreCase) == true;
     private void Invalidate() { lock (_state) _audio = null; }
 
+    /// <summary>
+    /// The macro step output: makes an output the default for every role: "next" goes to the output after the current
+    /// default (round), anything else picks the first output whose name contains that text (letter case aside), so
+    /// "output:tv" or "output:auriculares" switch with one key. The error, or null when it switched.
+    /// </summary>
+    internal string? SwitchOutput(string spec)
+    {
+        var outputs = Audio().Devices.Where(d => d.Direction == "output").ToList();
+        if (outputs.Count == 0) return "no sound outputs on this computer";
+        var want = spec.Trim();
+        DeckDevice? target;
+        if (want.Equals("next", StringComparison.OrdinalIgnoreCase))
+        {
+            var at = outputs.FindIndex(d => d.Default);
+            target = outputs[(at + 1) % outputs.Count];
+        }
+        else target = outputs.FirstOrDefault(d => d.Name.Contains(want, StringComparison.OrdinalIgnoreCase));
+        if (target is null) return $"no sound output named like \"{want}\"";
+        var ok = _native.DefaultDevice(target.Id);
+        Invalidate();
+        StateSignal.Poke();
+        return ok ? null : $"could not switch to {target.Name}";
+    }
+
     private bool TryMute(string id)
     {
         try { return _native.Device(id, null, true); }

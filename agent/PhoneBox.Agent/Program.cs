@@ -85,6 +85,7 @@ builder.Services.AddSingleton(configStore);
 builder.Services.AddSingleton(endpoint);
 builder.Services.AddSingleton(usb);
 builder.Services.AddSingleton<AudioControl>();
+builder.Services.AddSingleton(sp => new VideoBrowser(sp.GetRequiredService<ILogger<VideoBrowser>>(), Port));
 builder.Services.AddSingleton<AppCatalog>();
 builder.Services.AddSingleton(_ => new ShortcutIconUploads(Path.Combine(configDir, "icons")));
 builder.Services.AddSingleton(_ => new WallpaperStore(configDir));
@@ -198,6 +199,12 @@ if (portProblem is "in-use" or "reserved")
 {
     // the phone acts on it through a shortcut command and reads it in /api/state (see PhoneDevices)
     PhoneDevices.Mic = app.Services.GetRequiredService<PhoneMic>();
+}
+
+{
+    // the macro step output: (switch speakers / headphones / TV) goes through the Control Deck's audio devices
+    var deckForSteps = app.Services.GetRequiredService<ControlDeck>();
+    ActionSteps.Output = deckForSteps.SwitchOutput;
 }
 
 var adbReverse = app.Services.GetRequiredService<AdbReverse>();
@@ -1244,6 +1251,60 @@ app.MapGet("/api/phones", (ConfigStore cfg) =>
     }).OrderByDescending(p => p.lastSeen ?? 0));
 });
 
+// The Videos widget (VideoBrowser): the phone browses, the computer plays. /videos/tv and /api/videos/tv/* are the player
+// window's, on the local port only (not in Lan.AllowedOverLan); the rest is the phone's.
+app.MapGet("/api/videos/search", async (string? q, string? token, VideoBrowser v, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(q) && string.IsNullOrEmpty(token)) return Results.BadRequest();
+    try { var page = await v.SearchAsync(Clip(q, 150), token, ct); return Results.Json(new { items = page.Items, token = page.Token }); }
+    catch (Exception e) when (e is not OperationCanceledException) { return Results.StatusCode(502); }
+});
+app.MapGet("/api/videos/music", async (string? q, VideoBrowser v, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(q)) return Results.BadRequest();
+    try { return Results.Json(new { items = (await v.MusicAsync(Clip(q, 150), ct)).Items }); }
+    catch (Exception e) when (e is not OperationCanceledException) { return Results.StatusCode(502); }
+});
+app.MapGet("/api/videos/related", async (string? id, VideoBrowser v, CancellationToken ct) =>
+{
+    try { return Results.Json(new { items = (await v.RelatedAsync(Clip(id, 20), ct)).Items }); }
+    catch (Exception e) when (e is not OperationCanceledException) { return Results.StatusCode(502); }
+});
+app.MapGet("/api/videos/catalog", async (string? kind, string? cat, string? q, int? skip, VideoBrowser v, CancellationToken ct) =>
+{
+    try { return Results.Json(new { items = await v.CatalogAsync(kind ?? "movie", cat, Clip(q, 100), Math.Clamp(skip ?? 0, 0, 2000), ct) }); }
+    catch (Exception e) when (e is not OperationCanceledException) { return Results.StatusCode(502); }
+});
+app.MapGet("/api/videos/home", async (VideoBrowser v, CancellationToken ct) => Results.Text((await v.HomeAsync(ct)).ToJsonString(), "application/json; charset=utf-8"));
+app.MapGet("/api/videos/state", (VideoBrowser v) => Results.Text(v.State().ToJsonString(), "application/json; charset=utf-8"));
+app.MapPost("/api/videos/play", (string? item, VideoBrowser v) =>
+{
+    if (VideoBrowser.Clean(item) is not { } video) return Results.BadRequest();
+    v.Play(video);
+    return Results.Ok(new { ok = true });
+});
+app.MapPost("/api/videos/queue", (string? item, bool? next, VideoBrowser v) =>
+{
+    if (VideoBrowser.Clean(item) is not { } video) return Results.BadRequest();
+    v.Enqueue(video, next == true);
+    return Results.Ok(new { ok = true });
+});
+app.MapPost("/api/videos/control", (string? a, double? value, int? index, VideoBrowser v) =>
+    v.Control(a ?? "", value, index) ? Results.Ok(new { ok = true }) : Results.BadRequest());
+app.MapPost("/api/videos/follow", (string? ch, string? name, bool? remove, VideoBrowser v) =>
+    v.Follow(ch ?? "", name ?? "", remove == true) ? Results.Ok(new { ok = true }) : Results.BadRequest());
+app.MapPost("/api/videos/open", (string? url, bool? browser, VideoBrowser v) =>
+    v.Open(url, browser == true) is { } where ? Results.Ok(new { ok = true, where }) : Results.BadRequest());
+app.MapGet("/videos/tv", () => AppPaths.Resource("videos-tv.html") is { } s ? Results.Stream(s, "text/html; charset=utf-8") : Results.NotFound());
+app.MapGet("/api/videos/tv/wait", async (long? since, VideoBrowser v, CancellationToken ct) =>
+    Results.Text((await v.WaitAsync(since ?? -1, ct)).ToJsonString(), "application/json; charset=utf-8"));
+app.MapPost("/api/videos/tv/state", (string? state, double? t, double? dur, int? vol, bool? mute, int? error, VideoBrowser v) =>
+{
+    v.Report(state, t, dur, vol, mute, error);
+    return Results.Ok();
+});
+static string Clip(string? s, int n) { s = (s ?? "").Trim(); return s.Length > n ? s[..n] : s; }
+
 app.MapGet("/api/art", (MediaMonitor media) =>
     media.Art is { } art ? Results.File(art.Bytes, art.Mime) : Results.NotFound());
 
@@ -1353,6 +1414,23 @@ app.MapPost("/api/procs/kill", (string? name, int? pid, ProcessMonitor procs, Co
 // ?value=37: a number for a key that takes one (its settings give a range); see ShortcutValues
 app.MapPost("/api/run/{id}", (string id, bool? hold, string? value, ConfigStore cfg, PushStore push, AudioControl audio, ILogger<Program> log) =>
     RunShortcutForPhone(cfg.Get(), id, log, push, audio, hold == true, value));
+
+// A web address the phone found (a video, say), opened in this computer's default browser. Only http(s) addresses on the
+// sites in config "links.hosts" are opened; see OpenLinks.
+app.MapPost("/api/open", (string? url, ConfigStore cfg, ILogger<Program> log) =>
+{
+    if (OpenLinks.Check(cfg.Get().Links, url, out var refusal) is not { } address) return Results.BadRequest(new { error = refusal });
+    try
+    {
+        if (!OpenLinks.Open(address)) return Results.Json(new { error = "Too many addresses at once." }, statusCode: StatusCodes.Status429TooManyRequests);
+    }
+    catch (Exception ex)
+    {
+        log.LogWarning("open {Url} failed: {Msg}", address, ex.Message);
+        return Results.Problem("The browser could not be opened. The agent log on the computer has the details.");
+    }
+    return Results.Json(new { ok = true });
+});
 
 // Real icon for a shortcut: an image the user uploaded (settings page) takes priority; otherwise its program's own
 // icon, when its command is an actual file on disk. 404 when neither exists (shell addresses, protocol handlers,
@@ -1555,7 +1633,11 @@ public partial class Program
             if (!(gate ?? ValueRateGate.Shared).TryTake(id))
                 return Results.Json(new { error = $"At most {ValueRateGate.PerSecond} values a second for one shortcut." }, statusCode: StatusCodes.Status429TooManyRequests);
         }
-        return Shortcuts.Run(cfg, id, log, push, audio, hold, number) is { } error ? Results.Problem(HintOrGeneric(error)) : Results.Ok();
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        return Shortcuts.Run(cfg, id, log, push, audio, hold, number) is { } error
+            ? Results.Problem(HintOrGeneric(error))
+            // how long the computer took, so the phone can show the key as done (and how fast)
+            : Results.Json(new { ok = true, ms = (int)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds });
     }
 
     /// <summary>
