@@ -1,5 +1,6 @@
 package net.oxog.phonebox.deskpanel
 
+import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -33,6 +34,8 @@ object AppUpdater {
      * Starts the download; [state] gets "downloading", then "install" (the installer opens through [open]) or "failed".
      * False when the link is not a release's app or a download is already running.
      */
+    // before Android 13 a receiver takes no export flag; from 13 on it gets RECEIVER_EXPORTED (the download service is another app)
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     fun start(context: Context, url: String, state: (String) -> Unit, open: (Intent) -> Unit): Boolean {
         if (!validUrl(url) || running != 0L) return false
         val app = context.applicationContext
@@ -65,7 +68,7 @@ object AppUpdater {
         }
         val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         // the download service is another app: on Android 13+ its broadcast needs an exported receiver
-        if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         else app.registerReceiver(receiver, filter)
         state("downloading")
         return true
