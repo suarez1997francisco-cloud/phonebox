@@ -114,6 +114,8 @@ test('the settings page shows no English left in Vietnamese, with every section 
     // Open-Meteo forecast model names (and the agencies that run them) are proper names in every language
     'GFS (NOAA)', 'ECMWF IFS', 'ICON (DWD)', 'UKMO (Met Office)', 'GEM (ECCC)', 'CMA GRAPES',
     // an OBS/Home Assistant UI label the user looks for inside those programs, not our own interface text
+    // service names and a Windows command line on the ready-made keys
+    'YouTube Music', 'powrprof.dll,SetSuspendState 0,1,0',
     'Long-lived access tokens', 'Spotify Client ID', 'Client ID', 'Client secret',
     'Enable WebSocket server', 'Show Connect Info', 'Secret address in iCal format',
     // names the machine reports, so they are data and not interface text
