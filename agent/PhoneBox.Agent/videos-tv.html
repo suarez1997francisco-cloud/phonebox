@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PhoneBox</title>
+<!-- The Videos widget's player window (VideoBrowser): opened by the agent in kiosk mode on the TV, local port only.
+     It takes the phone's commands through a long poll and reports the position about once a second. -->
+<style>
+html,body{margin:0;height:100%;background:#05070b;color:#e6edf3;font-family:system-ui,'Segoe UI',sans-serif;overflow:hidden;cursor:none}
+#yt,#yt iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#idle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;
+  background:radial-gradient(ellipse at 50% 40%,#12302b 0%,#05070b 65%);transition:opacity .6s}
+#clock{font-size:16vh;font-weight:200;letter-spacing:-.02em}
+#idle p{font-size:5vh;opacity:.6;margin:0}
+.logo{font-size:2.6vh;letter-spacing:.3em;color:#2dd4bf;font-weight:700}
+#info{position:fixed;left:0;right:0;bottom:0;padding:9vh 5vw 6vh;background:linear-gradient(transparent,rgba(0,0,0,.85));
+  opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+#info.on{opacity:1;transform:none}
+#info b{display:block;font-size:4.4vh;font-weight:650;max-width:80vw}#info span{font-size:2.8vh;opacity:.75}
+#paused{position:fixed;top:6vh;right:5vw;font-size:4vh;background:rgba(0,0,0,.6);padding:1.2vh 2.6vh;border-radius:99px;display:none}
+.hidden{opacity:0;pointer-events:none}
+</style></head><body>
+<div id="yt"></div>
+<div id="idle"><div class="logo">PHONEBOX</div><div id="clock">--:--</div><p>📱 → 📺</p></div>
+<div id="info"><b id="it"></b><span id="ic"></span></div><div id="paused">❚❚</div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let player = null, ready = false, waiting = null, current = null, last = '', infoTimer = 0;
+const clock = () => { const d = new Date(); $('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+clock(); setInterval(clock, 10000);
+const send = (q) => fetch('/api/videos/tv/state?' + new URLSearchParams(q), { method: 'POST' }).catch(() => {});
+function info(t, c) {
+  $('it').textContent = t || ''; $('ic').textContent = c || ''; $('info').classList.add('on');
+  clearTimeout(infoTimer); infoTimer = setTimeout(() => $('info').classList.remove('on'), 5000);
+}
+const NAMES = { '-1': 'loading', 0: 'ended', 1: 'playing', 2: 'paused', 3: 'loading', 5: 'loading' };
+function report() {
+  if (!player || !ready || !current) return;
+  const s = NAMES[player.getPlayerState()] || 'loading';
+  $('paused').style.display = s === 'paused' ? 'block' : 'none';
+  if (s === 'paused' && last !== 'paused') info(current.t, current.c);
+  if (s !== last || s === 'playing') {
+    last = s;
+    send({ state: s, t: player.getCurrentTime().toFixed(1), dur: player.getDuration().toFixed(1), vol: player.getVolume(), mute: player.isMuted() });
+  }
+}
+setInterval(report, 1000);
+function create(c) {
+  player = new YT.Player('yt', { width: '100%', height: '100%', videoId: c.id, host: 'https://www.youtube.com',
+    playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, disablekb: 1, start: Math.floor(c.from || 0), origin: location.origin },
+    events: { onReady: () => { ready = true; player.playVideo(); }, onStateChange: report, onError: (e) => send({ error: e.data }) } });
+}
+function run(c) {
+  if (c.cmd === 'load') {
+    current = c; last = ''; $('idle').classList.add('hidden'); info(c.t, c.c);
+    if (!window.YT || !YT.Player) { waiting = c; return; }
+    if (!player) create(c); else { player.loadVideoById({ videoId: c.id, startSeconds: c.from || 0 }); $('yt').style.visibility = 'visible'; }
+    return;
+  }
+  if (c.cmd === 'close') { window.close(); return; }
+  if (!player || !ready) return;
+  if (c.cmd === 'pause') player.pauseVideo();
+  else if (c.cmd === 'play') player.playVideo();
+  else if (c.cmd === 'skip') player.seekTo(Math.max(0, player.getCurrentTime() + c.s), true);
+  else if (c.cmd === 'seek') player.seekTo(c.s, true);
+  else if (c.cmd === 'volume') { player.unMute(); player.setVolume(c.v); }
+  else if (c.cmd === 'mute') { if (player.isMuted()) player.unMute(); else player.mute(); }
+  else if (c.cmd === 'stop') {
+    player.stopVideo(); current = null; $('yt').style.visibility = 'hidden'; $('idle').classList.remove('hidden'); $('paused').style.display = 'none';
+  }
+  setTimeout(report, 300);
+}
+window.onYouTubeIframeAPIReady = () => { if (waiting) { const c = waiting; waiting = null; run(c); } };
+(async function poll() {
+  let since = -1;
+  for (;;) {
+    try {
+      const r = await (await fetch('/api/videos/tv/wait?since=' + since, { cache: 'no-store' })).json();
+      since = r.seq;
+      for (const c of r.cmds || []) { try { run(c); } catch (_) {} }
+    } catch (_) { await new Promise((ok) => setTimeout(ok, 2000)); }
+  }
+})();
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
+</body></html>

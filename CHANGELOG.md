@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Videos** widget (Computer category): browse YouTube (topics, search, "For you" with continue watching and followed
+  channels), YouTube Music songs and Stremio movies, series and anime (Cinemeta / Kitsu catalogs) on the phone. A tap plays
+  it on the computer, in a full-screen player window on the TV screen when one is connected; the phone becomes the remote
+  (seek, ±10 s, volume, next, queue, autoplay). No account or API key. Stremio titles open in the Stremio app.
+
 ## 0.11.0 — 2026-11-30
 
 - Fork (suarez1997francisco-cloud/phonebox): **one installer sets everything up.** It opens the Windows firewall for the
