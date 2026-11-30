@@ -3819,7 +3819,7 @@ function renderActionPack() {
   };
   const missing = offered.filter((a) => !have.has(a.id));
   box.replaceChildren(
-    ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? a.steps.join(' > ') : (a.args || a.cmd), onclick: () => add([a]) },
+    ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? undefined : (a.args || a.cmd), onclick: () => add([a]) },
       rich(`${a.icon} ${nameOf(a)}`))),
     h('button', { class: 'btn primary', disabled: !missing.length, onclick: () => add(missing) },
       missing.length ? t('s.k.pack.addAll', { n: missing.length }) : t('s.k.pack.allAdded')));
