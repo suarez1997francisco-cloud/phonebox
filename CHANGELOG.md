@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.12.2 — 2026-11-30
+
+- **Trackpad** starts at rest: a sideways swipe across it turns the page like anywhere else on the panel, a tap turns it
+  on (the pad gets an accent border and a Done chip), and Done, a minute without a touch or leaving its page put it back
+  to rest. New option "Turn the pad on" (with a tap / always on); the remote panel's Mouse page uses the tap.
+- Settings › Shortcuts: "Add all" became **Add all and sort into pages**: the missing ready-made keys are added and every
+  key no page shows yet goes on a page of its kind (Playback, Apps, Windows, PC, then your own), at most 12 a page, each
+  key once. A Shortcut grid showing every key that grew past 12 (45 unreadable keys after "Add all") is taken off.
+- A Shortcut grid with more than four rows keeps its keys big enough to read, with labels, and scrolls up and down.
+- Line icons for the ready-made keys that still showed emoji (Rewind, Screenshot, Copy, Paste, Cinema mode, YouTube full screen).
+
 ## 0.12.1 — 2026-11-30
 
 - **Update** widget (Computer category) and a tappable "new version" notice in the status bar: one tap makes the computer

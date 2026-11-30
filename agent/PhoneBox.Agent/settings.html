@@ -3843,12 +3843,66 @@ function renderActionPack() {
     for (const { win, name, ...a } of list) if (!cfg.shortcuts.some((s) => s.id === a.id)) cfg.shortcuts.push({ ...structuredClone(a), label: nameOf({ name }) });
     renderDeck(); changed();
   };
-  const missing = offered.filter((a) => !have.has(a.id));
   box.replaceChildren(
     ...offered.map((a) => h('button', { class: 'btn', disabled: have.has(a.id), title: a.steps ? undefined : (a.args || a.cmd), onclick: () => add([a]) },
       rich(`${a.icon} ${nameOf(a)}`))),
-    h('button', { class: 'btn primary', disabled: !missing.length, onclick: () => add(missing) },
-      missing.length ? t('s.k.pack.addAll', { n: missing.length }) : t('s.k.pack.allAdded')));
+    h('button', { class: 'btn primary', onclick: sortKeysIntoPages }, t('s.k.sort.btn')));
+}
+
+// "Add all and sort into pages": the ready-made keys that are missing are added, and every key that no page shows yet
+// goes on a page of its kind (Playback, Apps, Windows, PC, then the user's own), at most 12 keys a page so each key
+// keeps a size a finger can hit and its label. A Shortcut grid that shows "all keys" and has grown past that (after
+// "Add all", 45 keys too small to read) is taken off: a page that held only it goes, otherwise it keeps its first 12 keys.
+// A key that does the same as another one (Screenshot and Snip, Screen off and Sleep) is placed once. Nothing is
+// saved until Save, so the result can be looked at in the layout editor first.
+const SORT_GROUPS = [
+  ['play', '⏯️', ['prevtrack', 'playpause', 'nexttrack', 'seekback', 'seekfwd', 'nextvideo', 'spacekey', 'ytfull', 'fullscreen', 'mute', 'voldown', 'volup', 'audioout']],
+  ['apps', '🎬', ['youtube', 'ytmusic', 'stremio', 'netflix', 'twitch', 'cinema', 'spotify', 'browser']],
+  ['windows', '🪟', ['switchwin', 'taskview', 'desktop', 'closewin', 'snip', 'screenshot', 'copy', 'paste']],
+  ['pc', '💻', ['terminal', 'explorer', 'vscode', 'calc', 'settings', 'taskmgr', 'lock', 'sleep', 'monitoroff']],
+];
+const SORT_SAME = { screenshot: 'snip', monitoroff: 'sleep' }; // left out when the other one is there
+const SORT_HIDDEN = new Set(['sleepnow']); // run by holding another key (Sleep), not a key of its own
+const SORT_MAX = 12;
+function sortKeysIntoPages() {
+  const lang = window.PhoneBoxI18n ? window.PhoneBoxI18n.getLang() : 'en';
+  const nameOf = (a) => a.name[lang] || a.name[String(lang).split('-')[0]] || a.name.en;
+  for (const { win, name, ...a } of ACTION_PACK) {
+    if ((win && osName !== 'windows') || cfg.shortcuts.some((s) => s.id === a.id)) continue;
+    cfg.shortcuts.push({ ...structuredClone(a), label: nameOf({ name }) });
+  }
+  const ids = cfg.shortcuts.map((s) => s.id).filter(Boolean);
+  const have = new Set(ids);
+  // grids that show every key and no longer fit
+  const allGrid = (w) => w.type === 'shortcuts' && !(Array.isArray(w.options?.ids) && w.options.ids.length);
+  cfg.pages = cfg.pages.filter((p) => !(p.widgets.length === 1 && allGrid(p.widgets[0]) && ids.length > SORT_MAX));
+  for (const p of cfg.pages) for (const w of p.widgets) if (allGrid(w) && ids.length > SORT_MAX) w.options = { ...(w.options || {}), ids: ids.slice(0, SORT_MAX) };
+  // what the remaining pages already show
+  const shown = new Set();
+  for (const p of cfg.pages) for (const w of p.widgets) {
+    if (w.type === 'shortcuts') for (const id of (allGrid(w) ? ids : w.options.ids)) shown.add(id);
+    if (w.type === 'button' && w.options?.id) shown.add(w.options.id);
+  }
+  const placed = new Set();
+  const take = (list) => list.filter((id) => have.has(id) && !shown.has(id) && !placed.has(id) && !SORT_HIDDEN.has(id)
+    && !(SORT_SAME[id] && have.has(SORT_SAME[id])) && placed.add(id));
+  const first = cfg.pages.length;
+  const addPages = (title, icon, list) => {
+    for (let i = 0; i < list.length; i += SORT_MAX) {
+      const part = list.slice(i, i + SORT_MAX);
+      const columns = part.length <= 3 ? part.length : part.length <= 6 || part.length === 9 ? 3 : 4;
+      // a single row is not stretched to the page's full height
+      const oneRow = part.length <= columns;
+      const w = { type: 'shortcuts', x: 0, y: oneRow ? 1 : 0, w: 12, h: oneRow ? 4 : 6, options: { ...defaultOptions('shortcuts'), columns, ids: part } };
+      cfg.pages.push({ id: '', title: i ? `${title} ${i / SORT_MAX + 1}` : title, icon, enabled: true, widgets: [w] });
+    }
+  };
+  for (const [key, icon, list] of SORT_GROUPS) addPages(t('s.k.sort.' + key), icon, take(list));
+  addPages(t('s.k.sort.mine'), '⭐', take(ids));
+  if (cfg.pages.length > first) selPage = first;
+  selWidget = -1;
+  renderDeck(); renderPages(); changed();
+  toast(cfg.pages.length > first ? t('s.k.sort.done', { n: cfg.pages.length - first }) : t('s.k.sort.none'));
 }
 
 // Settings › Shortcuts › Remote control panel: the approved "remote" layout in one step. Adds the keys it needs (an id

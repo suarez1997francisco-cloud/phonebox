@@ -905,6 +905,9 @@ W.trackpad = {
     const holdDuration = Math.max(100, Number(o.holdDuration) || 350);
     const scrollBar = o.scrollBar || 'right';
     const scrollBarWidth = Math.max(16, Number(o.scrollBarWidth) || 36);
+    // "With a tap" (the default): the pad starts off, so a sideways swipe across it still turns the page like anywhere
+    // else on the panel; a tap turns it on, and the Done chip, a minute without a touch or leaving the page turn it off.
+    const tapToStart = o.activation !== 'always';
     // A different feel for each thing the pad does: a tick for a click, two for a right click, a firmer press when a
     // drag starts, a longer one when a gesture fires, and a light tick for every notch of a scroll. "Haptic feedback"
     // sets how strong they are (or turns them off) and "Tick while scrolling" turns the scroll ticks on (off by default).
@@ -955,6 +958,45 @@ W.trackpad = {
     if (!controlEnabled) {
       pad.classList.add('is-disabled');
       return { update() {}, destroy() {} };
+    }
+
+    let locked = false, idleTimer = null, seen = null;
+    const doneChip = h('button', 'deck-trackpad-done', icon('check'), h('span', null, tp('Done')));
+    doneChip.type = 'button';
+    const startCard = h('div', 'deck-trackpad-start',
+      h('span', 'deck-trackpad-start-btn', icon('mouse-pointer-click'), h('span', null, tp('Tap to use the mouse'))),
+      h('span', 'deck-trackpad-start-sub', tp('Swipe to change page')));
+    const lock = () => {
+      if (!tapToStart || locked) return;
+      locked = true;
+      clearTimeout(idleTimer);
+      pad.classList.add('is-locked');
+      pad.classList.remove('is-live');
+    };
+    const touchIdle = () => {
+      clearTimeout(idleTimer);
+      if (tapToStart && !locked) idleTimer = setTimeout(() => { if (!activePointers.size) lock(); else touchIdle(); }, 60000);
+    };
+    const unlock = () => {
+      if (!locked) return;
+      locked = false;
+      pad.classList.remove('is-locked');
+      pad.classList.add('is-live');
+      feel('click');
+      touchIdle();
+    };
+    const onChip = (e) => doneChip.contains(e.target);
+    if (tapToStart) {
+      pad.append(startCard, doneChip);
+      lock();
+      // a tap anywhere on the resting pad turns it on; a swipe is the browser's (the page turns) and never makes a click
+      pad.addEventListener('click', (e) => { if (locked) { e.stopPropagation(); unlock(); } });
+      doneChip.addEventListener('click', (e) => { e.stopPropagation(); lock(); });
+      // turned off once its page is out of sight, so coming back finds it resting again
+      if (typeof IntersectionObserver === 'function') {
+        seen = new IntersectionObserver((entries) => { for (const x of entries) if (!x.isIntersecting) lock(); }, { threshold: 0.5 });
+        seen.observe(pad);
+      }
     }
 
     let ws = null, destroyed = false, reconnectTimer = null;
@@ -1199,6 +1241,8 @@ W.trackpad = {
     }
 
     pad.addEventListener('pointerdown', (e) => {
+      if (locked || onChip(e)) return;
+      touchIdle();
       e.stopPropagation(); e.preventDefault();
       try { pad.setPointerCapture(e.pointerId); } catch (_) {}
       cancelInertia();
@@ -1264,6 +1308,7 @@ W.trackpad = {
     });
 
     pad.addEventListener('pointermove', (e) => {
+      if (locked && !activePointers.size) return;
       e.stopPropagation(); e.preventDefault();
       const pt = activePointers.get(e.pointerId);
       if (!pt) return;
@@ -1401,6 +1446,7 @@ W.trackpad = {
     });
 
     const onPointerEnd = (e) => {
+      if (!activePointers.has(e.pointerId)) return;
       e.stopPropagation(); e.preventDefault();
       try { pad.releasePointerCapture(e.pointerId); } catch (_) {}
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
@@ -1471,15 +1517,19 @@ W.trackpad = {
 
     pad.addEventListener('pointerup', onPointerEnd);
     pad.addEventListener('pointercancel', onPointerEnd);
-    pad.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
-    pad.addEventListener('touchmove', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
-    pad.addEventListener('touchend', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
+    // resting (or on the Done chip), the touches are left alone: the pager turns the page and a tap makes a click
+    const ownTouch = (e) => { if (locked || onChip(e)) return; e.stopPropagation(); e.preventDefault(); };
+    pad.addEventListener('touchstart', ownTouch, { passive: false });
+    pad.addEventListener('touchmove', ownTouch, { passive: false });
+    pad.addEventListener('touchend', ownTouch, { passive: false });
     pad.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
 
     return {
       update() {},
       destroy() {
         destroyed = true;
+        clearTimeout(idleTimer);
+        if (seen) seen.disconnect();
         moveScheduled = false;
         scrollScheduled = false;
         accScrollX = 0;

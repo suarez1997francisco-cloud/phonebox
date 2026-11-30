@@ -68,3 +68,14 @@ html.beat-3 .radio-eq i:nth-child(1),html.beat-2 .radio-eq i:nth-child(2),html.b
 .deck-channel-foot{flex-direction:column;justify-content:center}.deck-mute{width:38px;min-width:38px;padding:7px;display:inline-flex;align-items:center;justify-content:center}.deck-mute svg{width:20px;height:20px}
 .deck-chooser .deck-button{min-width:0;white-space:normal;overflow-wrap:anywhere}.deck-chooser-horizontal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(72px,1fr);grid-template-rows:1fr;overflow-x:auto;overflow-y:hidden}.deck-chooser-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));align-content:start}.deck-chooser-horizontal .deck-button,.deck-chooser-grid .deck-button{min-height:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .deck-vmeter{position:relative;padding-left:22px}.deck-vmeter-alone{min-height:96px}.deck-vmeter .deck-meter-v{position:absolute;left:8px;top:8px;bottom:8px;width:7px;height:auto}.deck-meter-v i{background:linear-gradient(0deg,#34d399 0 79%,#facc15 81% 94%,#fb7185 96%);clip-path:inset(100% 0 0 0)}.deck-meter-v b{position:absolute;left:-1px;right:-1px;height:2px;background:#f8fafc;bottom:0;transition:bottom .15s linear}.deck-muted .deck-meter-v b{opacity:.25}
+.deck-trackpad-start,.deck-trackpad-done{display:none}
+.deck-trackpad.is-locked{touch-action:auto;cursor:pointer;border-style:dashed;border-color:#ffffff1f}
+.deck-trackpad.is-locked .deck-trackpad-surface,.deck-trackpad.is-locked .deck-trackpad-bar{display:none}
+.deck-trackpad.is-locked .deck-trackpad-start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.deck-trackpad-start-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;background:var(--accent,#60a5fa);color:#0b1220;font-weight:700;font-size:16px;box-shadow:0 6px 20px #0006}
+.deck-trackpad-start-btn .ico{width:22px;height:22px}
+.deck-trackpad-start-sub{font-size:12px;color:var(--muted,#94a3b8);opacity:.8}
+.deck-trackpad.is-live{border-color:#60a5fa8c;box-shadow:inset 0 0 0 1px #60a5fa40;border-color:color-mix(in srgb,var(--accent,#60a5fa) 55%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#60a5fa) 25%,transparent)}
+.deck-trackpad.is-live .deck-trackpad-done{display:inline-flex;align-items:center;gap:6px;position:absolute;top:8px;left:8px;z-index:2;padding:8px 14px;border-radius:999px;border:1px solid #ffffff26;background:#0b1220cc;color:inherit;font:inherit;font-size:13px;font-weight:650;touch-action:manipulation;cursor:pointer}
+.deck-trackpad.has-scroll-left.is-live .deck-trackpad-done{left:auto;right:8px}
+.deck-trackpad-done .ico{width:16px;height:16px}
