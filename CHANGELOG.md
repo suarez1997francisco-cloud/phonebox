@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.12.0 — 2026-11-30
+
+- **Videos** widget (Computer category): browse YouTube (topics, search, "For you" with continue watching and followed
+  channels), YouTube Music songs and Stremio movies, series and anime (Cinemeta / Kitsu catalogs) on the phone. A tap plays
+  it on the computer, in a full-screen player window on the TV screen when one is connected; the phone becomes the remote
+  (seek, ±10 s, volume, next, queue, autoplay). No account or API key. Stremio titles open in the Stremio app.
+- Actions on the PC: new macro steps (open:, focus:, close:, volume:, media:), POST /api/open?url= to open videos
+  from the phone, ready-made actions in Settings, and /api/run answers {ok, ms} so a key can show it worked.
+- Remote control panel: one-tap setup and a minimal Remote theme.
+
 ## 0.11.1 — 2026-11-30
 
 - Installer: a PhoneBox left running as administrator (started by an old .bat) is closed too, with one permission

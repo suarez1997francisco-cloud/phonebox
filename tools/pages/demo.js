@@ -663,7 +663,51 @@
     return { ok: true };
   }
 
+  // The Videos widget: a few made-up videos, songs and posters, and a player that "plays" on the computer.
+  const vdTitles = ['Sunset drive, full album', 'Derby highlights: all the goals', 'Bread at home in 20 minutes', 'Patagonia from the air',
+    'Stand-up special, full show', 'Morning news live', 'Lo-fi beats to study to', 'Survival series, episode 12'];
+  const vdChannels = ['Night Radio', 'Sports Daily', 'Home Kitchen', 'Wild Planet', 'Comedy Hour', 'News 24', 'Lofi Room', 'Blocky Builds'];
+  const vdLengths = ['42:10', '12:48', '8:03', '52:10', '1:02:33', 'LIVE', '3:01:00', '24:17'];
+  const vdVideo = (i) => ({ s: 'yt', id: 'demo' + String(i).padStart(7, '0'), t: vdTitles[i % 8], c: vdChannels[i % 8], ch: 'UCdemo000000000000' + (i % 8),
+    d: vdLengths[i % 8], v: `${(i * 37) % 900 + 12} K`, p: `${(i % 6) + 1} d` });
+  const vdSongs = [['Neon Coast', 'The Harbors'], ['Paper Moon', 'Lia Ferro'], ['Slow River', 'Atlas Club'], ['Golden Hour', 'Mono Bay'],
+    ['Far Lights', 'The Harbors'], ['Weekend', 'Kite & Co'], ['Blue Static', 'Lia Ferro'], ['Long Way Home', 'North Avenue']];
+  const vdPosters = ['The Lighthouse Keeper', 'Night Train', 'Glass City', 'Red Desert', 'The Last Orchard', 'Paper Wings', 'Cold Harbor',
+    'Silver Lake', 'Northbound', 'The Quiet Hour', 'Iron Garden', 'Low Tide', 'Star Ferry', 'Wild Coast'];
+  const vdPlayer = { item: null, state: 'stopped', t: 0, dur: 0, vol: 60, mute: false, msg: '', tv: true, auto: true, queue: [], at: 0 };
+  function vdState() {
+    if (vdPlayer.state === 'playing') { vdPlayer.t = Math.min(vdPlayer.dur, vdPlayer.t + (now() - vdPlayer.at) / 1000); }
+    vdPlayer.at = now();
+    return vdPlayer;
+  }
+  function videos(method, path, q) {
+    const item = () => { try { return JSON.parse(q.get('item') || ''); } catch (_) { return null; } };
+    if (path === '/api/videos/home') return { resume: [{ ...vdVideo(3), pos: 1200, dur: 3130 }], channels: [0, 1, 2, 4].map(vdVideo), recent: [6, 7].map(vdVideo), following: [] };
+    if (path === '/api/videos/search') { const from = q.get('token') ? 12 : 0; return { items: Array.from({ length: 12 }, (_, i) => vdVideo(i + from)), token: from ? null : 'more' }; }
+    if (path === '/api/videos/related') return { items: [1, 2, 5, 6].map(vdVideo) };
+    if (path === '/api/videos/music') return { items: vdSongs.map(([t, c], i) => ({ s: 'ytm', id: 'song' + String(i).padStart(7, '0'), t, c, al: 'Single', d: `3:${String(10 + i * 7).slice(0, 2)}` })) };
+    if (path === '/api/videos/catalog') return { items: (+q.get('skip') ? [] : vdPosters).map((t, i) => ({ s: 'st', id: 'tt00' + i, type: q.get('kind') === 'series' ? 'series' : 'movie', t, img: 'https://images.metahub.space/poster/medium/tt00' + i + '/img', year: String(2014 + (i % 11)), rating: (6.8 + (i % 5) * 0.4).toFixed(1) })) };
+    if (path === '/api/videos/state') return vdState();
+    if (method !== 'POST') return null;
+    if (path === '/api/videos/play') { const v = item(); if (!v) return null; Object.assign(vdPlayer, { item: v, state: 'playing', t: 0, dur: 2530, at: now() }); return { ok: true }; }
+    if (path === '/api/videos/queue') { const v = item(); if (!v) return null; vdPlayer.queue[q.get('next') === 'true' ? 'unshift' : 'push'](v); return { ok: true }; }
+    if (path === '/api/videos/control') {
+      const a = q.get('a'), v = +q.get('value');
+      vdState();
+      if (a === 'pause') vdPlayer.state = 'paused'; else if (a === 'play') vdPlayer.state = 'playing';
+      else if (a === 'skip') vdPlayer.t = Math.max(0, vdPlayer.t + v); else if (a === 'seek') vdPlayer.t = v;
+      else if (a === 'volume') vdPlayer.vol = Math.max(0, Math.min(100, v)); else if (a === 'auto') vdPlayer.auto = !vdPlayer.auto;
+      else if (a === 'next') { const n = vdPlayer.queue.shift(); if (n) Object.assign(vdPlayer, { item: n, t: 0, state: 'playing' }); }
+      else if (a === 'unqueue') vdPlayer.queue.splice(+q.get('index'), 1);
+      else if (a === 'stop' || a === 'close') Object.assign(vdPlayer, { item: null, state: 'stopped' });
+      return { ok: true };
+    }
+    if (path === '/api/videos/follow' || path === '/api/videos/open') return { ok: true, where: 'pc' };
+    return null;
+  }
+
   async function handle(method, path, q, body, headers) {
+    if (path.startsWith('/api/videos/')) { const r = videos(method, path, q); return r ? json(r) : json({}, 400); }
     if (path === '/api/controls/obs') return json(deckObsState());
     if (path.startsWith('/api/controls/obs/') && method === 'POST') {
       // ObsMonitor.DeckAct: only when a widget allows control, and only for inputs, sources and scenes OBS really has
@@ -1224,12 +1268,25 @@
     return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">`
       + `<stop offset="0" stop-color="hsl(${hue} 70% 45%)"/><stop offset="1" stop-color="hsl(${hue + 40} 60% 14%)"/></linearGradient></defs><rect width="200" height="300" fill="url(#g)"/>${words}</svg>`);
   };
+  // Videos: a coloured frame for a made-up YouTube thumbnail, a titled poster for a made-up Stremio film
+  const hueOf = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0) * 97) % 360, 7);
+  const videoThumb = (id) => { const hue = hueOf(id); return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">`
+    + `<stop offset="0" stop-color="hsl(${hue} 60% 42%)"/><stop offset="1" stop-color="hsl(${hue + 50} 55% 16%)"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/>`
+    + `<circle cx="250" cy="50" r="70" fill="hsl(${hue + 20} 70% 60%)" opacity=".25"/></svg>`); };
+  const filmPoster = (n) => {
+    const name = vdPosters[+n] || '?', hue = hueOf(name);
+    const words = name.split(' ').map((w, i) => `<text x="100" y="${200 + i * 30}" font-family="system-ui,sans-serif" font-size="26" font-weight="800" text-anchor="middle" fill="#fff">${w}</text>`).join('');
+    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">`
+      + `<stop offset="0" stop-color="hsl(${hue} 55% 40%)"/><stop offset="1" stop-color="hsl(${hue + 30} 60% 10%)"/></linearGradient></defs><rect width="200" height="300" fill="url(#g)"/>${words}</svg>`);
+  };
   const swapDemoImg = (img) => {
     if (img.tagName !== 'IMG') return;
     const src = img.getAttribute('src') || '';
     if (/\/api\/(art|controls\/radio-logo)|^https:\/\/i\.scdn\.co\/image\/demo\d+$/.test(src)) img.src = ART;
     else if (/\/api\/apps\/icon/.test(src)) img.src = appIcon(new URL(src, location.href).searchParams.get('id'));
     else if (/\/api\/steam\/cover/.test(src)) img.src = gameCover(new URL(src, location.href).searchParams.get('id'));
+    else if (/^https:\/\/i\.ytimg\.com\/vi\//.test(src)) img.src = videoThumb(src.split('/')[4]);
+    else if (/^https:\/\/images\.metahub\.space\/poster\/medium\/tt00\d+/.test(src)) img.src = filmPoster(src.split('/')[5].slice(4));
   };
   new MutationObserver((list) => {
     for (const m of list) {
