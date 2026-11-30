@@ -380,7 +380,13 @@ public sealed class UpdateConfig
 {
     /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
     public bool Auto { get; set; } = true;
-    public string Repo { get; set; } = "ersinkoc/phonebox";
+    public string Repo { get; set; } = ForkRepo;
+
+    /// <summary>
+    /// This build (with "Modo conectar") updates from its own fork: a release of the original project would replace it.
+    /// A config that still names the original project is moved to the fork (ConfigStore normalizes it).
+    /// </summary>
+    public const string ForkRepo = "suarez1997francisco-cloud/phonebox";
 }
 
 public sealed class ClaudeConfig
@@ -1064,7 +1070,7 @@ public sealed partial class ConfigStore(string path)
         c.LlamaSwap.RefreshSeconds = Math.Clamp(c.LlamaSwap.RefreshSeconds, 10, 3600);
         c.OpenCode.TimeoutSec = Math.Clamp(c.OpenCode.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
-        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo) || string.Equals(c.Updates.Repo.Trim(), "ersinkoc/phonebox", StringComparison.OrdinalIgnoreCase)) c.Updates.Repo = UpdateConfig.ForkRepo;
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
         if (string.IsNullOrWhiteSpace(c.Lan.Token)) c.Lan.Token = NewToken();
         if (string.IsNullOrWhiteSpace(c.Lan.WebhookToken)) c.Lan.WebhookToken = NewToken();

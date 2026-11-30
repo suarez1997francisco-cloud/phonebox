@@ -142,4 +142,24 @@ public sealed class ConnectMode : IDisposable
     }
 
     public void Dispose() => Stop();
+
+    /// <summary>The flag the installer and the tray start the agent with: Wi-Fi on, then the pairing dialog opens.</summary>
+    public const string StartArg = "--modo-conectar";
+
+    /// <summary>
+    /// Turns Wi-Fi on in the config before the agent opens its ports, so "Modo conectar" works right after installing,
+    /// with no trip to Settings. A Wi-Fi port equal to the local one (or to the phone page, 8768, or the beacon) moves to
+    /// 8767. Returns the save error, or null when nothing had to change or it was saved.
+    /// </summary>
+    public static string? EnableWifi(ConfigStore config, int localPort)
+    {
+        var lan = config.Get().Lan;
+        var port = lan.Port == localPort || lan.Port is 8768 or BeaconPort ? (localPort == 8767 ? 8766 : 8767) : lan.Port;
+        if (lan.Enabled && port == lan.Port) return null;
+        var node = JsonSerializer.SerializeToNode(config.Get(), ConfigStore.WriteOpts)!.AsObject();
+        if (node["lan"] is not System.Text.Json.Nodes.JsonObject json) return "no lan section";
+        json["enabled"] = true;
+        json["port"] = port;
+        return config.Save(node.ToJsonString(ConfigStore.WriteOpts));
+    }
 }

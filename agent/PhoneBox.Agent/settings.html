@@ -4972,6 +4972,11 @@ applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
 fitLeads();
 load();
 setInterval(loadInfo, 5000);
+// opened by the tray or the installer for "Modo conectar" (?conectar=1): straight to the pairing dialog
+if (new URLSearchParams(location.search).has('conectar')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+  pairOverWifi();
+}
 </script>
 </body>
 </html>

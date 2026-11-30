@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.11.0 — 2026-11-30
+
+- Fork (suarez1997francisco-cloud/phonebox): **one installer sets everything up.** It opens the Windows firewall for the
+  phone (private networks only), can mark the home network as private, starts with Windows, turns Wi-Fi on and opens the
+  pairing dialog with the six-digit code. No more .bat files or copying the exe by hand.
+- The local port moves to 8775 by itself when another program holds 8765.
+- "Modo conectar" with Wi-Fi off turns Wi-Fi on (a quick restart) instead of sending you to Settings.
+- Updates (PC and phone app) come from this fork's releases; the release also has fixed-name downloads
+  (`PhoneBox.apk`, `PhoneBox-Setup.exe`) for a link that always gives the newest one.
+
 ## 0.10.1 — 2026-11-29
 
 - Linux: **Now Playing shows the player that is playing.** It read playerctl's default player, which without playerctld is

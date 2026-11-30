@@ -110,15 +110,10 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
                 // a failed check (GitHub answering 504 now and then) is retried soon instead of in 6 hours
                 nextCheck = DateTime.UtcNow + (_error?.StartsWith("Update check failed") == true ? TimeSpan.FromMinutes(15) : TimeSpan.FromHours(6));
             }
-            // this build adds "Modo conectar": an automatic update from the original project would replace it, so updates
-            // are only offered (Settings shows them) and never installed on their own
-            if (cfg.Get().Updates.Auto && !ConnectModeBuild) await ApplyAsync(ct, automatic: true);
+            if (cfg.Get().Updates.Auto) await ApplyAsync(ct, automatic: true);
             await Task.Delay(TimeSpan.FromMinutes(1), ct);
         }
     }
-
-    /// <summary>True in this build (with ConnectMode.cs): no automatic updates from the original project.</summary>
-    internal const bool ConnectModeBuild = true;
 
     public async Task CheckAsync(CancellationToken ct = default)
     {
@@ -786,6 +781,9 @@ public static class AppRestart
     /// </summary>
     public static volatile string? Executable;
 
+    /// <summary>Arguments for this one restart only, e.g. <see cref="ConnectMode.StartArg"/> from the tray.</summary>
+    public static volatile string[] ExtraArgs = [];
+
     /// <summary>Exit code for a restart under a service manager: not 0, so launchd and systemd start the agent again.</summary>
     public const int ServiceRestartCode = 75;
 
@@ -820,13 +818,15 @@ public static class AppRestart
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or IndexOutOfRangeException or ArgumentOutOfRangeException) { return null; }
     }
 
-    internal static ProcessStartInfo StartInfo(string executable, string[] args)
+    internal static ProcessStartInfo StartInfo(string executable, string[] args, string[]? extra = null)
     {
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, WorkingDirectory = AppContext.BaseDirectory };
         if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
             // only a framework-dependent agent runs under dotnet; Assembly.Location is empty in a single-file app
             start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, typeof(AppRestart).Assembly.GetName().Name + ".dll"));
-        foreach (var arg in args.Where(a => a != "--restart")) start.ArgumentList.Add(arg);
+        // the connect-mode flag is for one start only: it comes back only when this restart asks for it again (extra)
+        foreach (var arg in args.Where(a => a != "--restart" && a != ConnectMode.StartArg)) start.ArgumentList.Add(arg);
+        foreach (var arg in extra ?? []) start.ArgumentList.Add(arg);
         start.ArgumentList.Add("--restart");
         return start;
     }

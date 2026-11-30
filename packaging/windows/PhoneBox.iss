@@ -31,9 +31,9 @@ AppName=PhoneBox
 AppVersion={#AppVersion}
 AppVerName=PhoneBox {#AppVersion}
 AppPublisher=PhoneBox
-AppPublisherURL=https://github.com/ersinkoc/phonebox
-AppSupportURL=https://github.com/ersinkoc/phonebox/issues
-AppUpdatesURL=https://github.com/ersinkoc/phonebox/releases
+AppPublisherURL=https://github.com/suarez1997francisco-cloud/phonebox
+AppSupportURL=https://github.com/suarez1997francisco-cloud/phonebox/issues
+AppUpdatesURL=https://github.com/suarez1997francisco-cloud/phonebox/releases
 DefaultDirName={localappdata}\PhoneBox\app
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -48,26 +48,57 @@ UninstallDisplayName=PhoneBox
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; Spanish on a Spanish Windows, English elsewhere, without asking
+ShowLanguageDialog=no
+LanguageDetectionMethod=uilanguage
 ; the agent is stopped by hand (see [Code]); the Restart Manager would ask the user to close it
 ; Setup restores the last install's tasks over /TASKS, so a task could never be unticked from the command line
 UsePreviousTasks=no
 CloseApplications=no
 RestartApplications=no
 
+[Languages]
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[CustomMessages]
+es.Autostart=Abrir PhoneBox al iniciar Windows
+en.Autostart=Start PhoneBox with Windows
+es.Wifi=Dejar que el celular se conecte por Wi-Fi (abre el firewall en redes privadas; pide permiso una vez)
+en.Wifi=Let the phone connect over Wi-Fi (opens the firewall on private networks; asks for permission once)
+es.PrivateNet=Marcar mi red como privada (red de casa: sin esto Windows bloquea al celular)
+en.PrivateNet=Mark my network as private (a home network: without it Windows blocks the phone)
+es.StartNow=Abrir PhoneBox y vincular el celular
+en.StartNow=Start PhoneBox and pair the phone
+es.FirewallStatus=Abriendo el firewall para el celular...
+en.FirewallStatus=Opening the firewall for the phone...
+
 [Tasks]
-Name: "autostart"; Description: "Start PhoneBox with Windows"; Flags: unchecked
+; ticked by default: installing is the moment to set everything up, so the phone just connects afterwards
+Name: "autostart"; Description: "{cm:Autostart}"
+Name: "wifi"; Description: "{cm:Wifi}"
+Name: "wifi\privatenet"; Description: "{cm:PrivateNet}"
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "permitir-red.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other
 Name: "{userprograms}\PhoneBox"; Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Comment: "PhoneBox agent"
+Name: "{userprograms}\PhoneBox - Vincular celular"; Filename: "{app}\PhoneBoxAgent.exe"; Parameters: "--modo-conectar"; WorkingDir: "{app}"; Comment: "Muestra el código para conectar el celular por Wi-Fi"
 Name: "{userstartup}\PhoneBox"; Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Comment: "PhoneBox agent"; Tasks: autostart
 
 [Run]
-Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Description: "Start PhoneBox now"; Flags: nowait postinstall skipifsilent
+; one administrator prompt for the firewall (and the network type); the rest of the install needs none
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\permitir-red.ps1"" -Exe ""{app}\PhoneBoxAgent.exe"" -PrivateNetwork"; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; StatusMsg: "{cm:FirewallStatus}"; Tasks: wifi\privatenet
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\permitir-red.ps1"" -Exe ""{app}\PhoneBoxAgent.exe"""; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; StatusMsg: "{cm:FirewallStatus}"; Tasks: wifi and not wifi\privatenet
+; --modo-conectar: Wi-Fi on and the pairing dialog (QR for the phone app + six-digit code) opens in the browser
+Filename: "{app}\PhoneBoxAgent.exe"; Parameters: "--modo-conectar"; WorkingDir: "{app}"; Description: "{cm:StartNow}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\permitir-red.ps1"" -Exe ""{app}\PhoneBoxAgent.exe"" -Remove"; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; RunOnceId: "PhoneBoxFirewall"
 
 [UninstallDelete]
 ; the whole app folder is ours: what the updater leaves behind (*.old, downloads) goes too
