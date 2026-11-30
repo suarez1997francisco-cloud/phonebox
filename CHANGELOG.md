@@ -7,6 +7,11 @@
   it on the computer, in a full-screen player window on the TV screen when one is connected; the phone becomes the remote
   (seek, ±10 s, volume, next, queue, autoplay). No account or API key. Stremio titles open in the Stremio app.
 
+## 0.11.1 — 2026-11-30
+
+- Installer: a PhoneBox left running as administrator (started by an old .bat) is closed too, with one permission
+  prompt, instead of stopping the install with "DeleteFile failed; code 5".
+
 ## 0.11.0 — 2026-11-30
 
 - Fork (suarez1997francisco-cloud/phonebox): **one installer sets everything up.** It opens the Windows firewall for the

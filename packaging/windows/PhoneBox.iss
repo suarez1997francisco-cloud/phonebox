@@ -107,12 +107,19 @@ Type: filesandordirs; Name: "{app}"
 Type: files; Name: "{userstartup}\PhoneBox.lnk"
 
 [Code]
-procedure StopAgent;
+procedure StopAgent(MayElevate: Boolean);
 var
   Code: Integer;
 begin
   { a running agent holds PhoneBoxAgent.exe; 128 means it was not running, which is fine }
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM PhoneBoxAgent.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  { 1: access denied, an agent started as administrator (an old .bat did that): stopped with one elevated taskkill,
+    or replacing its file fails with "DeleteFile: code 5" }
+  if (Code = 1) and MayElevate then
+  begin
+    ShellExec('runas', ExpandConstant('{sys}\taskkill.exe'), '/F /IM PhoneBoxAgent.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    Sleep(1000);
+  end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -123,7 +130,7 @@ begin
     Result := 'PhoneBox installs only into ' + ExpandConstant('{localappdata}\PhoneBox\app') + ' (the folder it updates itself in).';
     Exit;
   end;
-  StopAgent;
+  StopAgent(not WizardSilent);
   Result := '';
 end;
 
@@ -161,5 +168,5 @@ end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
-  if CurUninstallStep = usUninstall then StopAgent;
+  if CurUninstallStep = usUninstall then StopAgent(not UninstallSilent);
 end;
