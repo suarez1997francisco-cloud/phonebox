@@ -148,9 +148,12 @@ public sealed class Tray : IHostedService
             return;
         }
         var until = DateTimeOffset.FromUnixTimeMilliseconds(started.ExpiresAt).ToLocalTime();
-        _icon?.ShowBalloonTip(8000, "Modo conectar activo",
-            $"Abrí PhoneBox en el celular (mismo Wi-Fi) y tocá Conectar. Código {PairingCodes.Check(started.Fingerprint)} · hasta las {until:HH:mm}.",
-            ToolTipIcon.Info);
+        var pin = $"{started.Pin[..3]} {started.Pin[3..]}";
+        _icon?.ShowBalloonTip(15000, $"Código para el celular: {pin}",
+            $"Abrí PhoneBox en el celular (mismo Wi-Fi), tocá Conectar y escribí {pin}. Vale hasta las {until:HH:mm}.", ToolTipIcon.Info);
+        // the PIN stays on screen until this is closed (the balloon goes away on its own)
+        MessageBox.Show($"Modo conectar activo hasta las {until:HH:mm}.\n\nEn el celular: abrí PhoneBox, tocá Conectar y escribí este código:\n\n        {pin}\n\nComprobación de la PC: {PairingCodes.Check(started.Fingerprint)}",
+            "PhoneBox · Modo conectar", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static void OpenUrl(string url)

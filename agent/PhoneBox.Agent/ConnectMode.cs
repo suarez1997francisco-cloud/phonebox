@@ -13,8 +13,9 @@ namespace PhoneBox.Agent;
 /// while the code is valid (5 minutes) or until a phone claims it. The PhoneBox app on a phone on the same Wi-Fi listens
 /// for the announcement, shows "Conectar", and claims the code over TLS pinned to the fingerprint in the announcement,
 /// exactly as it would after scanning the QR code.
-/// Trade-off: while connect mode is on, any device on the same network can read the announcement and pair. It only
-/// runs when someone turns it on, a code works once, and the agent log names the phone that paired.
+/// The announcement carries no secret: the phone also needs the six-digit PIN the PC shows on screen, which the
+/// person types on the phone. The phone sends it over TLS pinned to the fingerprint in the announcement; ten wrong
+/// PINs end the pairing.
 /// </summary>
 public sealed class ConnectMode : IDisposable
 {
@@ -44,7 +45,7 @@ public sealed class ConnectMode : IDisposable
     /// <summary>True while an announcement is being sent.</summary>
     public bool Active { get { lock (_lock) return _beacon is { IsCancellationRequested: false }; } }
 
-    public sealed record Started(string Code, long ExpiresAt, long Attempt, string Fingerprint, IReadOnlyList<string> Hosts, string Link);
+    public sealed record Started(string Code, string Pin, long ExpiresAt, long Attempt, string Fingerprint, IReadOnlyList<string> Hosts, string Link);
 
     /// <summary>Makes a new code (the previous one stops working) and starts announcing it. Null when Wi-Fi is off.</summary>
     public Started? Start()
@@ -55,7 +56,8 @@ public sealed class ConnectMode : IDisposable
         var hosts = Lan.Addresses();
         var fingerprint = Lan.Fingerprint(_cert!);
         var link = PairingCodes.Link(Environment.MachineName, fingerprint, _lanPort, hosts, code);
-        var payload = Payload(Environment.MachineName, fingerprint, _lanPort, hosts, code, expiresAt);
+        var pin = _codes.Pin ?? "";
+        var payload = Payload(Environment.MachineName, fingerprint, _lanPort, hosts, expiresAt);
 
         CancellationTokenSource cts;
         lock (_lock)
@@ -66,7 +68,7 @@ public sealed class ConnectMode : IDisposable
         var claimsAtStart = _codes.Claims;
         _ = Task.Run(() => AnnounceAsync(payload, expiresAt, claimsAtStart, cts.Token));
         _log.LogInformation("connect mode on until {Expires:HH:mm:ss}", DateTimeOffset.FromUnixTimeMilliseconds(expiresAt).ToLocalTime());
-        return new Started(code, expiresAt, attempt, fingerprint, hosts, link);
+        return new Started(code, pin, expiresAt, attempt, fingerprint, hosts, link);
     }
 
     /// <summary>Stops announcing and drops the code of that attempt (the settings dialog closed).</summary>
@@ -82,7 +84,7 @@ public sealed class ConnectMode : IDisposable
     }
 
     /// <summary>The announcement: small JSON, versioned, with everything a pairing link carries.</summary>
-    internal static byte[] Payload(string pc, string fingerprint, int port, IEnumerable<string> hosts, string code, long expiresAt) =>
+    internal static byte[] Payload(string pc, string fingerprint, int port, IEnumerable<string> hosts, long expiresAt) =>
         Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new Dictionary<string, object>
         {
             ["phonebox"] = 1,
@@ -90,7 +92,6 @@ public sealed class ConnectMode : IDisposable
             ["fp"] = fingerprint,
             ["port"] = port,
             ["h"] = string.Join(",", hosts),
-            ["c"] = code,
             ["exp"] = expiresAt,
         }));
 

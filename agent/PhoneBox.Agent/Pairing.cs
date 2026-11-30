@@ -18,6 +18,8 @@ public sealed class PairingCodes
 
     private readonly Lock _lock = new();
     private byte[]? _code;
+    private byte[]? _pin; // "Modo conectar": six digits shown on the PC and typed on the phone (the announcement carries no code)
+    private string? _pinText;
     private long _expiresAt;
     private int _failures;
     private long _claims;
@@ -25,6 +27,9 @@ public sealed class PairingCodes
 
     /// <summary>How many phones have paired with a code since the agent started (the settings page watches it).</summary>
     public long Claims => Interlocked.Read(ref _claims);
+
+    /// <summary>The PIN of the current pairing (shown on the PC in connect mode), or null.</summary>
+    public string? Pin { get { lock (_lock) return _code is null ? null : _pinText; } }
 
     /// <summary>Starts a new pairing; the previous code stops working.</summary>
     public (string Code, long ExpiresAt, long Attempt) Start(long nowMs)
@@ -34,6 +39,8 @@ public sealed class PairingCodes
         lock (_lock)
         {
             _code = Encoding.UTF8.GetBytes(code);
+            _pinText = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+            _pin = Encoding.UTF8.GetBytes(_pinText);
             _expiresAt = nowMs + LifetimeMs;
             _failures = 0;
             return (code, _expiresAt, ++_attempt);
@@ -50,12 +57,17 @@ public sealed class PairingCodes
         {
             if (_code is null || string.IsNullOrEmpty(code)) return false;
             if (nowMs > _expiresAt) { _code = null; return false; }
-            if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(code), _code))
+            var given = Encoding.UTF8.GetBytes(code);
+            // the long code (QR link) or the PIN the person read on the PC screen; ten wrong tries end the pairing,
+            // so guessing six digits has a 1 in 100 000 chance
+            if (!CryptographicOperations.FixedTimeEquals(given, _code)
+                && !(_pin is not null && CryptographicOperations.FixedTimeEquals(given, _pin)))
             {
                 if (++_failures >= MaxFailures) _code = null;
                 return false;
             }
             _code = null; // one phone per code
+            _pin = null;
             Interlocked.Increment(ref _claims);
             return true;
         }

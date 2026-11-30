@@ -536,18 +536,45 @@ class MainActivity : Activity(), SensorEventListener {
      * A computer in connect mode was found on the Wi-Fi: one tap on "Conectar" pairs with it (the same claim as a QR
      * link). One dialog at a time; a newer announcement replaces an open one.
      */
-    private fun offerConnect(pairing: AgentLink.PairLink) {
+    private fun offerConnect(found: AgentLink.PairLink) {
         if (isFinishing || isDestroyed || !resumed) return
         val context = pairingContext()
         connectDialog?.dismiss()
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val pinInput = android.widget.EditText(this).apply {
+            hint = "Código de 6 números"
+            isSingleLine = true
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(android.text.InputFilter.LengthFilter(6))
+            textSize = 28f
+            gravity = Gravity.CENTER
+        }
+        val body = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(TextView(context).apply {
+                text = "Escribí el código que muestra la PC.\n(Comprobación de la PC: ${found.check})"
+            })
+            addView(pinInput)
+        }
         connectDialog = AlertDialog.Builder(this)
-            .setTitle("Se encontró ${pairing.pc}")
-            .setMessage("Esta PC está en modo conectar.\n\nCódigo de la PC: ${pairing.check}\n(tiene que ser el mismo que muestra la PC)")
-            .setPositiveButton("Conectar") { _, _ -> pair(pairing, context) }
+            .setTitle("Se encontró ${found.pc}")
+            .setView(body)
+            .setPositiveButton("Conectar", null) // set below, so a wrong PIN keeps the dialog open
             .setNegativeButton("Ahora no", null)
             .setOnDismissListener { connectDialog = null; hideSystemUi() }
             .show()
             .pairingButtons(context)
+            .also { dialog ->
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+                    val pairing = PcFinder.withPin(found, pinInput.text.toString())
+                    if (pairing == null) { pinInput.error = "Son 6 números"; return@setOnClickListener }
+                    dialog.dismiss()
+                    pair(pairing, context)
+                }
+                pinInput.requestFocus()
+                dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            }
     }
 
     /** Dialog buttons as written: the default all-caps follows the phone's language ("PAİR" on a Turkish phone). */

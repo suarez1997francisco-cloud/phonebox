@@ -368,8 +368,9 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, ConnectMode connect, PairingCod
         qr = PairingCodes.Svg(link),
         app = apk,
         appQr = PairingCodes.Svg(apk),
-        // the phone app on the same Wi-Fi finds this computer by itself while this is on
+        // the phone app on the same Wi-Fi finds this computer by itself while this is on, and asks for this PIN
         announcing = true,
+        pin = started.Pin,
     });
 });
 app.MapPost("/api/pair/cancel", (long attempt, ConnectMode connect) => { connect.Cancel(attempt); return Results.Ok(); });

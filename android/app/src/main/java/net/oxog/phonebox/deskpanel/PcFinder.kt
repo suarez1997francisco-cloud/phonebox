@@ -15,8 +15,9 @@ import java.net.SocketException
 /**
  * "Modo conectar": finds a computer on the same Wi-Fi without a QR code or a cable. When the PC's agent is in connect
  * mode it broadcasts a small JSON announcement on UDP [PORT] every second (agent: ConnectMode.cs) with the same data a
- * pairing link carries. This listens for it while the panel is on screen and hands the first valid announcement of each
- * code to [onFound], on the main thread, as a [AgentLink.PairLink] (checked by the same parser as a QR link).
+ * pairing link carries except the code: the person types the six-digit PIN shown on the PC, which becomes the code
+ * that is claimed. This listens while the panel is on screen and hands each computer's announcement to [onFound] once
+ * per connect mode (its expiry tells them apart), on the main thread, as a [AgentLink.PairLink] without a code.
  */
 class PcFinder(context: Context, private val onFound: (AgentLink.PairLink) -> Unit) {
     companion object {
@@ -33,15 +34,25 @@ class PcFinder(context: Context, private val onFound: (AgentLink.PairLink) -> Un
             val exp = o.optLong("exp", 0)
             if (exp in 1 until nowMs) return null // an old announcement (the code no longer works)
             val hosts = (listOfNotNull(from) + o.optString("h").split(',')).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            // the parser wants a code: a placeholder that never leaves the phone (withPin puts the typed PIN in)
             val uri = Uri.Builder().scheme("phonebox").authority("pair")
                 .appendQueryParameter("v", "1")
                 .appendQueryParameter("pc", o.optString("pc"))
                 .appendQueryParameter("fp", o.optString("fp"))
                 .appendQueryParameter("port", o.optInt("port").toString())
                 .appendQueryParameter("h", hosts.joinToString(","))
-                .appendQueryParameter("c", o.optString("c"))
+                .appendQueryParameter("c", "pin-placeholder-00")
                 .build()
-            return AgentLink.PairLink.parse(uri)
+            val link = AgentLink.PairLink.parse(uri) ?: return null
+            return AgentLink.PairLink(link.pc, link.fingerprint, link.port, link.hosts, "$exp")
+        }
+
+        private val PIN = Regex("^[0-9]{6}$")
+
+        /** The found computer with the PIN the person typed as its code, or null for anything but six digits. */
+        fun withPin(found: AgentLink.PairLink, typed: String): AgentLink.PairLink? {
+            val pin = typed.filter { !it.isWhitespace() }.takeIf { PIN.matches(it) } ?: return null
+            return AgentLink.PairLink(found.pc, found.fingerprint, found.port, found.hosts, pin)
         }
     }
 
@@ -49,7 +60,7 @@ class PcFinder(context: Context, private val onFound: (AgentLink.PairLink) -> Un
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var socket: DatagramSocket? = null
     private var lock: WifiManager.MulticastLock? = null
-    private val offered = HashSet<String>() // codes already shown: one "Conectar" per connect mode
+    private val offered = HashSet<String>() // computer + expiry already shown: one "Conectar" per connect mode
 
     fun start() {
         if (socket != null) return
@@ -68,7 +79,7 @@ class PcFinder(context: Context, private val onFound: (AgentLink.PairLink) -> Un
                     val text = String(packet.data, packet.offset, packet.length, Charsets.UTF_8)
                     val link = parse(text, packet.address?.hostAddress) ?: continue
                     main.post {
-                        if (socket !== s || !offered.add(link.code)) return@post
+                        if (socket !== s || !offered.add(link.fingerprint + link.code)) return@post
                         onFound(link)
                     }
                 } catch (e: SocketException) {
