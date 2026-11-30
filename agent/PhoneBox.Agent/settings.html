@@ -2798,6 +2798,8 @@ async function pairOverWifi() {
     h('small', { class: 'hint' }, t('s.wifi.step2Hint'), h('b', {}, r.check), '. ', left));
   $('modalBody').replaceChildren(
     h('h3', {}, t('s.pair.title', { pc: r.pc })),
+    r.pin ? h('p', { style: 'margin:0 0 8px;font-size:15px' }, 'Modo conectar: abrí PhoneBox en el celular (mismo Wi-Fi), tocá Conectar y escribí ',
+      h('b', { style: 'font-size:28px;letter-spacing:4px' }, r.pin.slice(0, 3) + ' ' + r.pin.slice(3))) : '',
     h('p', { class: 'hint', style: 'margin:0' }, t('s.wifi.noCableHint')),
     h('div', { class: 'pair-qrs' },
       h('div', { class: 'pair-qr' },
@@ -4985,6 +4987,11 @@ applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
 fitLeads();
 load();
 setInterval(loadInfo, 5000);
+// opened by the tray or the installer for "Modo conectar" (?conectar=1): straight to the pairing dialog
+if (new URLSearchParams(location.search).has('conectar')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+  pairOverWifi();
+}
 </script>
 </body>
 </html>

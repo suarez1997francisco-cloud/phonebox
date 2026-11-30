@@ -83,6 +83,9 @@ class MainActivity : Activity(), SensorEventListener {
     private lateinit var link: AgentLink
     private lateinit var stream: AgentStream
     @Volatile private var resumed = false
+    /** "Modo conectar": listens on the Wi-Fi for a computer that is waiting for a phone (see PcFinder). */
+    private val pcFinder by lazy { PcFinder(this) { found -> offerConnect(found) } }
+    private var connectDialog: AlertDialog? = null
     @Volatile private var volumeKeysFlipPages = true
     private val sensors by lazy { getSystemService(Context.SENSOR_SERVICE) as SensorManager? }
     private var lastLux = -1f
@@ -529,6 +532,51 @@ class MainActivity : Activity(), SensorEventListener {
             .pairingButtons(context)
     }
 
+    /**
+     * A computer in connect mode was found on the Wi-Fi: one tap on "Conectar" pairs with it (the same claim as a QR
+     * link). One dialog at a time; a newer announcement replaces an open one.
+     */
+    private fun offerConnect(found: AgentLink.PairLink) {
+        if (isFinishing || isDestroyed || !resumed) return
+        val context = pairingContext()
+        connectDialog?.dismiss()
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val pinInput = android.widget.EditText(this).apply {
+            hint = "Código de 6 números"
+            isSingleLine = true
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(android.text.InputFilter.LengthFilter(6))
+            textSize = 28f
+            gravity = Gravity.CENTER
+        }
+        val body = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(TextView(context).apply {
+                text = "Escribí el código que muestra la PC.\n(Comprobación de la PC: ${found.check})"
+            })
+            addView(pinInput)
+        }
+        connectDialog = AlertDialog.Builder(this)
+            .setTitle("Se encontró ${found.pc}")
+            .setView(body)
+            .setPositiveButton("Conectar", null) // set below, so a wrong PIN keeps the dialog open
+            .setNegativeButton("Ahora no", null)
+            .setOnDismissListener { connectDialog = null; hideSystemUi() }
+            .show()
+            .pairingButtons(context)
+            .also { dialog ->
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+                    val pairing = PcFinder.withPin(found, pinInput.text.toString())
+                    if (pairing == null) { pinInput.error = "Son 6 números"; return@setOnClickListener }
+                    dialog.dismiss()
+                    pair(pairing, context)
+                }
+                pinInput.requestFocus()
+                dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            }
+    }
+
     /** Dialog buttons as written: the default all-caps follows the phone's language ("PAİR" on a Turkish phone). */
     private fun AlertDialog.pairingButtons(context: Context): AlertDialog = apply {
         window?.decorView?.layoutDirection = context.resources.configuration.layoutDirection
@@ -773,6 +821,7 @@ class MainActivity : Activity(), SensorEventListener {
         web.evaluateJavascript("window.onAppPause && window.onAppPause(false)", null) // the panel catches up at once
         link.searchesAutomatically = true // the automatic Wi-Fi search runs from here only, while the panel is on screen
         stream.start()
+        pcFinder.start()
         // the phone's own music for the Now playing widget: told about every change while the panel is on screen, and
         // handed what is playing now (the page also asks once when it starts)
         PhoneMediaMonitor.onChange = { json -> pushPhoneMedia(json) }
@@ -798,6 +847,7 @@ class MainActivity : Activity(), SensorEventListener {
     override fun onPause() {
         resumed = false
         link.searchesAutomatically = false
+        pcFinder.stop()
         PhoneMediaMonitor.onChange = null
         dictation.cancel(0) // the microphone is never left open behind another app or a dark screen
         sensors?.unregisterListener(this)
@@ -823,6 +873,8 @@ class MainActivity : Activity(), SensorEventListener {
         dictation.cancel(0)
         sensors?.unregisterListener(this)
         stream.stop()
+        pcFinder.stop()
+        connectDialog?.dismiss()
         link.trackpadSocket.close()
         link.close()
         if (hasWeb) {

@@ -5,6 +5,8 @@ using System.Text.Json.Nodes;
 using PhoneBox.Agent;
 
 var endpoint = AgentEndpoint.FromArgs(args);
+// 8765 held by another program: the fallback port is kept in the arguments, so a restart comes back on the same one
+if (!args.Contains("--port") && endpoint.Port != AgentEndpoint.DefaultPort) args = [.. args, "--port", endpoint.Port.ToString(CultureInfo.InvariantCulture)];
 var Port = endpoint.Port;
 string[] SameOrigins = [$"http://127.0.0.1:{Port}", $"http://localhost:{Port}"];
 
@@ -30,7 +32,9 @@ try { firstInstance = single.WaitOne(waitMs); }
 catch (AbandonedMutexException) { firstInstance = true; }
 if (!firstInstance)
 {
-    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"http://127.0.0.1:{Port}/") { UseShellExecute = true }); } catch { }
+    // started again for "Modo conectar" (the installer's last page, the Start menu): the running one shows its pairing dialog
+    var page = args.Contains(ConnectMode.StartArg) ? $"http://127.0.0.1:{Port}/?conectar=1" : $"http://127.0.0.1:{Port}/";
+    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(page) { UseShellExecute = true }); } catch { }
     return;
 }
 
@@ -42,6 +46,9 @@ var configDir = Path.GetDirectoryName(configPath) ?? AppPaths.ConfigDir;
 AppPaths.RestrictConfig(configPath);
 var configStore = new ConfigStore(configPath);
 configStore.PersistGenerated(); // keep the Wi-Fi token stable across restarts
+// installed or restarted for "Modo conectar": Wi-Fi on before its port is opened below (ConnectMode.EnableWifi)
+if (args.Contains(ConnectMode.StartArg) && ConnectMode.EnableWifi(configStore, Port) is { } wifiError)
+    Console.Error.WriteLine("could not turn Wi-Fi on: " + wifiError);
 var lanCfg = configStore.Get().Lan;
 // a port Windows reserves or another program holds would stop the whole agent when it starts listening: Wi-Fi stays off
 // instead, and Settings says why (/api/lan "portProblem")
@@ -82,6 +89,9 @@ builder.Services.AddSingleton<AppCatalog>();
 builder.Services.AddSingleton(_ => new ShortcutIconUploads(Path.Combine(configDir, "icons")));
 builder.Services.AddSingleton(_ => new WallpaperStore(configDir));
 builder.Services.AddSingleton<PairingCodes>();
+// "Modo conectar": announces a pairing code on the Wi-Fi so the phone app finds this computer by itself (ConnectMode.cs)
+builder.Services.AddSingleton(sp => new ConnectMode(sp.GetRequiredService<ConfigStore>(), sp.GetRequiredService<PairingCodes>(),
+    lanCert, lanCfg.Port, sp.GetRequiredService<ILogger<ConnectMode>>()));
 // The iOS app's cable link: usbmuxd reaches the app's loopback relay, and each authenticated pipe carries the
 // panel's TLS to the Wi-Fi listener above (see IosUsbBridge). It starts on its own and is quiet without an iPhone.
 builder.Services.AddSingleton(sp => new IosUsbBridge(
@@ -346,32 +356,33 @@ app.MapGet("/api/pair", (HttpRequest req, ConfigStore cfg) =>
 app.MapGet("/api/wake/macs", () => Results.Json(new { macs = WakeOnLan.LocalMacs() }));
 
 // Pairing without USB (see PairingCodes). Start and cancel are local only (settings page); the phone claims over Wi-Fi.
-app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
+app.MapPost("/api/pair/start", (ConfigStore cfg, ConnectMode connect, PairingCodes codes) =>
 {
-    if (!cfg.Get().Lan.Enabled || lanCert is null)
+    if (connect.Start() is not { } started)
         return Results.Json(new { enabled = false, configured = cfg.Get().Lan.Enabled });
-    var (code, expiresAt, attempt) = codes.Start(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-    var hosts = Lan.Addresses();
-    var fingerprint = Lan.Fingerprint(lanCert);
-    var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
-    var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
+    var link = started.Link;
+    // the fork publishes the app under a fixed name too (fork-release.yml), so this link always gives the newest one
+    var apk = $"https://github.com/{cfg.Get().Updates.Repo}/releases/latest/download/PhoneBox.apk";
     return Results.Json(new
     {
         enabled = true,
         pc = Environment.MachineName,
-        hosts,
+        hosts = started.Hosts,
         port = lanCfg.Port,
-        expiresAt,
+        expiresAt = started.ExpiresAt,
         claims = codes.Claims,
-        attempt,
-        check = PairingCodes.Check(fingerprint),
+        attempt = started.Attempt,
+        check = PairingCodes.Check(started.Fingerprint),
         link,
         qr = PairingCodes.Svg(link),
         app = apk,
         appQr = PairingCodes.Svg(apk),
+        // the phone app on the same Wi-Fi finds this computer by itself while this is on, and asks for this PIN
+        announcing = true,
+        pin = started.Pin,
     });
 });
-app.MapPost("/api/pair/cancel", (long attempt, PairingCodes codes) => { codes.Cancel(attempt); return Results.Ok(); });
+app.MapPost("/api/pair/cancel", (long attempt, ConnectMode connect) => { connect.Cancel(attempt); return Results.Ok(); });
 app.MapGet("/api/pair/status", (PairingCodes codes) => Results.Json(new { claims = codes.Claims }));
 app.MapPost("/api/pair/claim", (HttpRequest req, ConfigStore cfg, PairingCodes codes) =>
     ClaimPairingAsync(req, cfg, codes, lanCert, lanCfg.Port, app.Logger));
@@ -1394,7 +1405,7 @@ single.Dispose();
 if (AppRestart.Requested && (AppRestart.Executable ?? Environment.ProcessPath) is { } exe)
 {
     if (AppRestart.ServiceManaged(Environment.GetEnvironmentVariable, Environment.ProcessId, AppRestart.ParentName)) Environment.ExitCode = AppRestart.ServiceRestartCode;
-    else System.Diagnostics.Process.Start(AppRestart.StartInfo(exe, args));
+    else System.Diagnostics.Process.Start(AppRestart.StartInfo(exe, args, AppRestart.ExtraArgs));
 }
 
 static void AddMonitor<T>(IServiceCollection s) where T : class, IHostedService

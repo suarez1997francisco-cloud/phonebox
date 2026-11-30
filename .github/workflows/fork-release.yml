@@ -1,0 +1,160 @@
+name: fork release
+
+# This fork's release: the Windows installer and the phone app, published as a GitHub release that the agent updates
+# itself from (Updates.Repo = this fork). Runs on every push to main whose version (PhoneBox.Agent.csproj) has no release
+# yet, or from Actions › fork release › Run workflow.
+#
+# The phone app is signed with the fork's own key, so every new APK installs over the previous one. Add it once as
+# repository secrets (Settings › Secrets and variables › Actions):
+#   PHONEBOX_KEYSTORE_BASE64  base64 of the .keystore file
+#   PHONEBOX_STORE_PASSWORD   its password (the key inside, alias "phonebox", uses the same one)
+# Without them the workflow stops before publishing: an APK with a throwaway key could not update the installed app.
+#
+# Besides the versioned files the updater reads (PhoneBox-<v>.apk, PhoneBoxAgent-<v>-win-x64.zip, SHA256SUMS-<v>.txt),
+# the release has fixed names, so these links always give the newest one:
+#   https://github.com/<owner>/<repo>/releases/latest/download/PhoneBox.apk
+#   https://github.com/<owner>/<repo>/releases/latest/download/PhoneBox-Setup.exe
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: v
+        name: Read the version; skip when it is released already
+        run: |
+          v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' agent/PhoneBox.Agent/PhoneBox.Agent.csproj | head -n1)
+          grep -q "versionName = \"$v\"" android/app/build.gradle.kts || { echo "::error::android versionName does not match $v"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            echo "::notice::v$v is released already: bump the version to publish a new one"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  apk:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.PHONEBOX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "::error::add the PHONEBOX_KEYSTORE_BASE64 and PHONEBOX_STORE_PASSWORD secrets (see the top of fork-release.yml)"; exit 1; fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Build the signed APK
+        working-directory: android
+        env:
+          PHONEBOX_STORE_FILE: ${{ runner.temp }}/release.keystore
+          PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
+          PHONEBOX_KEY_ALIAS: phonebox
+          PHONEBOX_KEY_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --console=plain
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release.apk "../dist/PhoneBox-${{ needs.version.outputs.version }}.apk"
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fork-release-apk
+          path: dist/
+
+  windows:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish the agent (self-contained, single file)
+        run: dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o out --nologo
+      - name: Smoke-test the agent
+        shell: pwsh
+        run: |
+          python tools/smoke-agent.py out/PhoneBoxAgent.exe --version '${{ needs.version.outputs.version }}'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Zip (what the agent's own updater installs)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path out/* -DestinationPath "dist/PhoneBoxAgent-${{ needs.version.outputs.version }}-win-x64.zip"
+      - name: Build and test the installer
+        shell: pwsh
+        run: |
+          ./tools/install-inno-setup.ps1
+          $v = '${{ needs.version.outputs.version }}'
+          ./tools/make-windows-installer.ps1 -Exe out/PhoneBoxAgent.exe -Version $v -OutDir dist
+          ./tools/test-windows-installer.ps1 -Setup "dist/PhoneBox-$v-win-x64-setup.exe" -Version $v
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fork-release-windows
+          path: dist/
+
+  publish:
+    needs: [version, apk, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          pattern: fork-release-*
+          merge-multiple: true
+      - name: Fixed-name copies and checksums
+        working-directory: dist
+        run: |
+          v="${{ needs.version.outputs.version }}"
+          cp "PhoneBox-$v.apk" PhoneBox.apk
+          cp "PhoneBox-$v-win-x64-setup.exe" PhoneBox-Setup.exe
+          sha256sum * > "SHA256SUMS-$v.txt"
+          cat "SHA256SUMS-$v.txt"
+      - name: Release notes
+        run: |
+          v="${{ needs.version.outputs.version }}"
+          base="https://github.com/${{ github.repository }}/releases/latest/download"
+          {
+            echo "## Instalar"
+            echo
+            echo "- **PC (Windows):** [PhoneBox-Setup.exe]($base/PhoneBox-Setup.exe). Siguiente, Siguiente, Instalar: acepta el permiso del firewall y al final se abre el código para el celular."
+            echo "- **Celular (Android):** [PhoneBox.apk]($base/PhoneBox.apk). También está como código QR en la PC, en la ventana de vincular."
+            echo
+            echo "Después de esto se actualizan solos (la PC desde estas releases, el celular cuando está por USB o desde el link)."
+            echo
+            awk -v v="$v" '/^## /{ if (on) exit; on = ($2 == v); next } on' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ needs.version.outputs.version }}"
+          gh release create "v$v" dist/* --title "PhoneBox $v" --notes-file notes.md --target "${{ github.sha }}" --latest

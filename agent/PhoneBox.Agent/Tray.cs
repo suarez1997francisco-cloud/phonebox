@@ -14,14 +14,16 @@ public sealed class Tray : IHostedService
     private readonly IHostApplicationLifetime _life;
     private readonly AdbReverse _adb;
     private readonly ConfigStore _config;
+    private readonly ConnectMode _connect;
     private static readonly ResourceManager Strings = new("PhoneBox.Agent.TrayStrings", typeof(Tray).Assembly);
     private Thread? _thread;
     private ApplicationContext? _ctx;
     private Control? _invoker;
     private NotifyIcon? _icon;
 
-    public Tray(IHostApplicationLifetime life, AdbReverse adb, AgentEndpoint endpoint, ConfigStore config)
+    public Tray(IHostApplicationLifetime life, AdbReverse adb, AgentEndpoint endpoint, ConfigStore config, ConnectMode connect)
     {
+        _connect = connect;
         SettingsUrl = endpoint.SettingsUrl;
         _life = life;
         _adb = adb;
@@ -88,6 +90,9 @@ public sealed class Tray : IHostedService
         menu.Items.Add(new ToolStripSeparator());
         var settings = new ToolStripMenuItem("", null, (_, _) => OpenUrl(SettingsUrl)) { Font = new Font(menu.Font, FontStyle.Bold) };
         menu.Items.Add(settings);
+        // "Modo conectar": the phone app on the same Wi-Fi finds this computer and offers "Conectar" (ConnectMode.cs)
+        var connectMode = new ToolStripMenuItem("Modo conectar", null, (_, _) => StartConnectMode()) { Font = new Font(menu.Font, FontStyle.Bold) };
+        menu.Items.Add(connectMode);
         // cancelled while Windows is ending the session (no adb is started then, for at most a minute): nothing to show
         var openPanel = menu.Items.Add("", null, async (_, _) => { try { await _adb.OpenPanelAsync(); } catch (OperationCanceledException) { } });
         menu.Items.Add(new ToolStripSeparator());
@@ -112,6 +117,7 @@ public sealed class Tray : IHostedService
                 : Text("disconnected", culture);
             _icon!.Text = Tooltip(culture);
             autostart.Checked = File.Exists(AppPaths.StartupShortcut);
+            connectMode.Text = _connect.Active ? "Modo conectar (activo)" : "Modo conectar";
         };
 
         _icon = new NotifyIcon
@@ -122,6 +128,16 @@ public sealed class Tray : IHostedService
             Visible = true,
         };
         _icon.DoubleClick += (_, _) => OpenUrl(SettingsUrl);
+        // started by the installer (or after turning Wi-Fi on) for "Modo conectar": the pairing dialog, with the QR to
+        // download the phone app and the six-digit code, opens in the browser
+        if (Environment.GetCommandLineArgs().Contains(ConnectMode.StartArg))
+        {
+            if (_connect.Available) OpenUrl(SettingsUrl + "?conectar=1");
+            // never StartConnectMode here: with Wi-Fi still off it would restart again, in a loop
+            else host.BeginInvoke(() => MessageBox.Show(
+                $"PhoneBox no pudo abrir el Wi-Fi (puerto {_config.Get().Lan.Port}). Abrí la configuración › Wi-Fi para ver por qué.",
+                "PhoneBox", MessageBoxButtons.OK, MessageBoxIcon.Warning));
+        }
         _adb.StateChanged += () =>
         {
             try { host.BeginInvoke(() => _icon.Text = Tooltip(UiCulture())); } catch { }
@@ -130,6 +146,33 @@ public sealed class Tray : IHostedService
         Application.Run(_ctx);
         _icon.Visible = false;
         _icon.Dispose();
+    }
+
+    private void StartConnectMode()
+    {
+        if (!_connect.Available && !_config.Get().Lan.Enabled)
+        {
+            // Wi-Fi off: PhoneBox turns it on by itself (a restart, a few seconds) and comes back with the code on screen
+            _icon?.ShowBalloonTip(5000, "Modo conectar", "Activando el Wi-Fi de PhoneBox… En unos segundos aparece el código.", ToolTipIcon.Info);
+            AppRestart.ExtraArgs = [ConnectMode.StartArg];
+            AppRestart.Requested = true;
+            _life.StopApplication();
+            return;
+        }
+        if (_connect.Start() is not { } started)
+        {
+            MessageBox.Show($"El Wi-Fi de PhoneBox está activado, pero su puerto ({_config.Get().Lan.Port}) no se pudo abrir: otro programa lo está usando.\n\nEn la configuración › Wi-Fi elegí otro puerto y reiniciá PhoneBox.",
+                "PhoneBox", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            OpenUrl(SettingsUrl);
+            return;
+        }
+        var until = DateTimeOffset.FromUnixTimeMilliseconds(started.ExpiresAt).ToLocalTime();
+        var pin = $"{started.Pin[..3]} {started.Pin[3..]}";
+        _icon?.ShowBalloonTip(15000, $"Código para el celular: {pin}",
+            $"Abrí PhoneBox en el celular (mismo Wi-Fi), tocá Conectar y escribí {pin}. Vale hasta las {until:HH:mm}.", ToolTipIcon.Info);
+        // the PIN stays on screen until this is closed (the balloon goes away on its own)
+        MessageBox.Show($"Modo conectar activo hasta las {until:HH:mm}.\n\nEn el celular: abrí PhoneBox, tocá Conectar y escribí este código:\n\n        {pin}\n\nComprobación de la PC: {PairingCodes.Check(started.Fingerprint)}",
+            "PhoneBox · Modo conectar", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static void OpenUrl(string url)
