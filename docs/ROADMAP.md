@@ -34,11 +34,6 @@ people who proposed or prototyped something are credited in the [changelog](../C
 - **Claude Code `Stop` hook for WSL sessions** ([#824](https://github.com/ersinkoc/phonebox/issues/824)): the
   reply card for a finished turn shipped for local sessions ([#830](https://github.com/ersinkoc/phonebox/pull/830));
   installing the hook for sessions under WSL comes in a separate pull request.
-- **Answer Claude Code's questions from the phone** ([#874](https://github.com/ersinkoc/phonebox/issues/874)): an
-  `AskUserQuestion` card with Claude's own options as buttons, written back as `updatedInput.answers` from the
-  `PermissionRequest` hook. Its own switch, off by default; a typed answer only behind a second switch, also off by
-  default. One single-choice question only (anything else stays a text card answered on the computer), Claude Code
-  only, and shown working with a real Claude Code run.
 - **Claude logo as text on every phone** ([#887](https://github.com/ersinkoc/phonebox/issues/887)): `✳` followed by
   U+FE0E (text presentation) in the AI quota card and the AI sessions list, so Samsung's emoji font doesn't draw it as
   a green emoji and the logo keeps its orange; the other provider glyphs checked the same way.
@@ -50,12 +45,19 @@ people who proposed or prototyped something are credited in the [changelog](../C
   output Listen to PC audio captures, so a virtual cable can feed only the phone (PR
   [#884](https://github.com/ersinkoc/phonebox/pull/884)). Playing on while another page is shown (its own option)
   and a lighter audio transport are judged after that step.
-- **Linux: spectrum bars and Listen to PC audio** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): through
-  `parec` on PipeWire after the level meters ([#792](https://github.com/ersinkoc/phonebox/pull/792)), the default
-  output's monitor only and only while shown; Listen behind its own switch, off by default.
-- **Offline prayer times widget** ([#843](https://github.com/ersinkoc/phonebox/issues/843), PR
-  [#845](https://github.com/ersinkoc/phonebox/pull/845)): computed in the panel from the weather location, with the
-  usual calculation methods, a stated high-latitude rule and a countdown to the next prayer; nothing online.
+- **Slack mentions and direct messages** (PR [#901](https://github.com/ersinkoc/phonebox/pull/901)): a read-only widget
+  through the user's own Slack app and token, which stays on the computer; off by default. Message text only with a
+  widget option, off by default and enforced by the agent; links as their host only. In three pull requests: the
+  list, then the toast option, then a refresh button.
+- **Minimum size for Custom HTML widgets** ([#916](https://github.com/ersinkoc/phonebox/issues/916)): "Minimum width"
+  and "Minimum height" options (grid cells, default the type's 1×1) that the layout editor and the config
+  normalization use like a built-in widget's own minimum.
+- **Numpad widget** ([#909](https://github.com/ersinkoc/phonebox/issues/909)): the 17 keys of a PC keypad through the
+  existing key sender; the phone sends only fixed key ids, and the agent presses one only while that device's enabled
+  page holds the widget with Control on (off by default). One tap, one press.
+- **Discord soundboard from the phone** ([#922](https://github.com/ersinkoc/phonebox/issues/922)): a Soundboard tab
+  in the Side by side layout, through Discord's local RPC with the scopes mute and deafen already have; the list read
+  only while the tab is shown, a sound played only with Control on and only from the list the agent read itself.
 - **WorkBuddy progress on the phone** ([#852](https://github.com/ersinkoc/phonebox/issues/852), PR
   [#853](https://github.com/ersinkoc/phonebox/pull/853)): task progress, a change summary and a status light, read-only
   from WorkBuddy's own files; task subjects and file names only while session titles are shared.
@@ -137,6 +139,15 @@ people who proposed or prototyped something are credited in the [changelog](../C
 
 Agreed in principle, not being built in-house. Say so on the issue before starting.
 
+- **Claude Code subagents in AI sessions** ([#928](https://github.com/ersinkoc/phonebox/issues/928)): under their
+  session, from the subagent transcripts Claude Code writes next to it: type, elapsed time and state (running, just
+  finished, or unknown after a long time); the task description only while session titles are shown. A widget option.
+- **Spotify setup that shows what it needs** ([#914](https://github.com/ersinkoc/phonebox/issues/914)): the redirect
+  address shown from the start with a Copy button, Connect's result next to its button with the section kept open, and
+  a status that reads "Not connected yet" in Settings.
+- **The audio spectrum for Custom HTML widgets** ([#917](https://github.com/ersinkoc/phonebox/issues/917)): band levels
+  only, about 15 a second, through `window.phonebox`, for a widget with "Receive the audio spectrum" on (off by
+  default); it counts toward the capture like Spectrum bars, only while on screen.
 - **Discord bar: reach the buttons a small bar hides** ([#890](https://github.com/ersinkoc/phonebox/issues/890)): a
   narrow current-channel bar drops Deafen, then Chat and Screen, to keep Mute and Leave; a `⋯` button in their place
   that shows the hidden ones.
@@ -204,6 +215,12 @@ Agreed in principle, not being built in-house. Say so on the issue before starti
 
 ## Waiting on a report
 
+- **Screen blackouts with an NVIDIA card while the agent runs** ([#902](https://github.com/ersinkoc/phonebox/issues/902),
+  [#924](https://github.com/ersinkoc/phonebox/issues/924), after [#716](https://github.com/ersinkoc/phonebox/issues/716)): rarer with nvidia-smi off, gone with the agent closed.
+  Left are the GPU readings through Windows (`D3DKMT` and the GPU counters, every 2 s, even with LibreHardwareMonitor)
+  and monitor brightness over DDC/CI (at most every 30 s, whenever the controls' state is asked for: any Control
+  Deck widget on screen, such as a volume or mixer, or the settings page). Whether such a widget is on a page, and
+  whether Task Manager's GPU tab left open does the same, tell which needs a switch.
 - **Windows CPU usage lower than Task Manager** ([#891](https://github.com/ersinkoc/phonebox/issues/891)): the agent
   measures CPU time (like Resource Monitor), Task Manager shows "% Processor Utility", which is scaled by the clock
   speed; that explains about 1.3x on a boosting Ryzen, not the 2x total and 8x per process reported. The two

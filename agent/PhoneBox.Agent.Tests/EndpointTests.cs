@@ -14,6 +14,21 @@ public sealed class EndpointTests
         Assert.NotEqual(standard.MutexName, isolated.MutexName);
     }
 
+    [Fact]
+    public void PortTakenByAnotherProgramFallsBackOutsideTheWifiPorts()
+    {
+        // 8765 held by something else (another local server): the first free fallback port
+        var e = AgentEndpoint.FromArgs([], port => port != 8765 && port != 8775, _ => false);
+        Assert.Equal(8776, e.Port);
+        Assert.DoesNotContain(e.Port, new[] { 8766, 8767, 8768, 8769 });
+        // a PhoneBox already on 8765 is found there, even though its port is not free
+        Assert.Equal(8765, AgentEndpoint.FromArgs([], _ => false, port => port == 8765).Port);
+        // a PhoneBox already on a fallback port is found there too
+        Assert.Equal(8775, AgentEndpoint.FromArgs([], _ => false, port => port == 8775).Port);
+        // an explicit --port is never changed
+        Assert.Equal(8766, AgentEndpoint.FromArgs(["--port", "8766"], _ => false, _ => false).Port);
+    }
+
     [Theory]
     [InlineData("0")]
     [InlineData("65536")]

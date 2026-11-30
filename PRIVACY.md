@@ -75,6 +75,12 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   "Reply from the phone when Claude Code finishes a turn" on, the phone gets a card with the project, and Claude's last
   reply only while "Show the conversation on the phone" is also on. What you type goes from the phone to the agent and
   back to Claude Code as the hook's answer, on this computer only. Nothing is stored or logged.
+- **Answer Claude Code's questions** (off by default): with Settings › General › "Answer Claude Code's questions on
+  the phone" on, a Claude Code question (the `AskUserQuestion` tool, through the permission hook) that has one question
+  and one set of choices is shown with its choices as buttons. The phone gets the question, the choices and their
+  descriptions, which it already showed as text. The choice you tap goes from the phone to the agent and back to Claude
+  Code as the hook's answer, on this computer only. With "Also type your own answer on the phone" on too, the phone can
+  send a typed answer the same way, which Claude Code acts on like a reply. Nothing is stored or logged.
 - **Grok sessions** (on, the same as Codex): the agent reads recent metadata under `~/.grok/sessions`
   (or `GROK_HOME`) and `active_sessions.json`. The phone gets the project folder, status, model, reasoning
   effort, token counters and times. Prompts, replies, generated titles, turn summaries and costs are not sent.
@@ -209,10 +215,19 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   Capture stops about ten seconds after the phone stops asking. Meters run only on PipeWire (pipewire-pulse): under
   PulseAudio itself no capture starts and the levels stay at 0, since PulseAudio could move a capture onto a microphone
   when its output goes away. KDE Plasma's tray shows these captures as "using the microphone".
-- **Sound for the Spectrum bars widget** (Windows): while an enabled page with the widget is on the phone's screen,
+- **Listening to the computer's sound on the phone** (Listen to PC audio; Windows, and Linux on PipeWire): off until
+  **Allow PC audio listening** is turned on in the desktop settings (on Linux its own switch, `controls.linuxListening`,
+  so a choice made before Linux could listen is not taken as consent), and then only while you start it on the phone
+  from a Listen to PC audio widget on a page it shows: the agent checks the widget, not only the phone's token. The
+  agent streams what the default output plays (Windows loopback; on Linux its monitor through `parec`, never moved or
+  first linked to a microphone) to that phone only, over your USB or Wi-Fi connection, at most to two phones at once.
+  Nothing is recorded or kept, and silence is not sent. On Linux, KDE Plasma's tray shows it as microphone use.
+- **Sound for the Spectrum bars widget** (Windows, and Linux with **Show sound levels on Linux** on): while an enabled page with the widget is on the phone's screen,
   the agent captures what the default output device plays, analyzes it in memory and sends only 48 loudness levels
   per frame to the phone. Audio is never stored or sent; capture stops a few seconds after the widget leaves the
-  screen, and removing the widget or turning its page off turns it off.
+  screen, and removing the widget or turning its page off turns it off. On Linux it reads the default output's monitor with `parec` (PipeWire only, never a
+  microphone: the capture is never moved or first linked to another source), and KDE Plasma's tray shows it as
+  microphone use while it runs; with the switch off nothing is read.
 - **Mouse control for the Trackpad widget**: touches and scroll gestures are sent directly from the phone to the agent
   on your computer (over USB or pinned-TLS Wi-Fi) to control the cursor and scroll. No mouse or gesture data is ever
   recorded, stored or sent outside your local connection. It is active only while an enabled page contains the Trackpad

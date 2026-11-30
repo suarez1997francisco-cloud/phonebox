@@ -382,7 +382,13 @@ public sealed class UpdateConfig
 {
     /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
     public bool Auto { get; set; } = true;
-    public string Repo { get; set; } = "ersinkoc/phonebox";
+    public string Repo { get; set; } = ForkRepo;
+
+    /// <summary>
+    /// This build (with "Modo conectar") updates from its own fork: a release of the original project would replace it.
+    /// A config that still names the original project is moved to the fork (ConfigStore normalizes it).
+    /// </summary>
+    public const string ForkRepo = "suarez1997francisco-cloud/phonebox";
 }
 
 public sealed class ClaudeConfig
@@ -400,6 +406,15 @@ public sealed class ClaudeConfig
     /// next instruction (through the Stop hook). It lets the phone tell Claude what to do, so it stays off until you
     /// turn it on, and the session waits for the card until it is answered or its time runs out.</summary>
     public bool ReplyOnStop { get; set; }
+    /// <summary>Answer a Claude Code question (AskUserQuestion) on the phone: one question with one set of choices (not
+    /// multi-select) shows its choices as buttons, and the pick goes back to Claude Code. Any other question stays a text
+    /// card, answered on the computer. Off until you turn it on.</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool AnswerQuestions { get; set; }
+    /// <summary>With <see cref="AnswerQuestions"/> on, also offer a field for a typed answer. A typed answer is free text
+    /// Claude Code acts on, like a reply (<see cref="ReplyOnStop"/>), so it stays off until you turn it on.</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool TypedAnswers { get; set; }
     /// <summary>Show each Claude Code chat's title on the phone. The title is the name you gave the chat or the one
     /// Claude Code wrote, which it often draws from your first prompt, so it stays off until you turn it on.</summary>
     public bool ShareSessionTitles { get; set; }
@@ -1066,7 +1081,7 @@ public sealed partial class ConfigStore(string path)
         c.LlamaSwap.RefreshSeconds = Math.Clamp(c.LlamaSwap.RefreshSeconds, 10, 3600);
         c.OpenCode.TimeoutSec = Math.Clamp(c.OpenCode.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
-        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo) || string.Equals(c.Updates.Repo.Trim(), "ersinkoc/phonebox", StringComparison.OrdinalIgnoreCase)) c.Updates.Repo = UpdateConfig.ForkRepo;
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
         if (string.IsNullOrWhiteSpace(c.Lan.Token)) c.Lan.Token = NewToken();
         if (string.IsNullOrWhiteSpace(c.Lan.WebhookToken)) c.Lan.WebhookToken = NewToken();

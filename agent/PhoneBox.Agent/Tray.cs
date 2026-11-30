@@ -128,6 +128,16 @@ public sealed class Tray : IHostedService
             Visible = true,
         };
         _icon.DoubleClick += (_, _) => OpenUrl(SettingsUrl);
+        // started by the installer (or after turning Wi-Fi on) for "Modo conectar": the pairing dialog, with the QR to
+        // download the phone app and the six-digit code, opens in the browser
+        if (Environment.GetCommandLineArgs().Contains(ConnectMode.StartArg))
+        {
+            if (_connect.Available) OpenUrl(SettingsUrl + "?conectar=1");
+            // never StartConnectMode here: with Wi-Fi still off it would restart again, in a loop
+            else host.BeginInvoke(() => MessageBox.Show(
+                $"PhoneBox no pudo abrir el Wi-Fi (puerto {_config.Get().Lan.Port}). Abrí la configuración › Wi-Fi para ver por qué.",
+                "PhoneBox", MessageBoxButtons.OK, MessageBoxIcon.Warning));
+        }
         _adb.StateChanged += () =>
         {
             try { host.BeginInvoke(() => _icon.Text = Tooltip(UiCulture())); } catch { }
@@ -140,10 +150,19 @@ public sealed class Tray : IHostedService
 
     private void StartConnectMode()
     {
+        if (!_connect.Available && !_config.Get().Lan.Enabled)
+        {
+            // Wi-Fi off: PhoneBox turns it on by itself (a restart, a few seconds) and comes back with the code on screen
+            _icon?.ShowBalloonTip(5000, "Modo conectar", "Activando el Wi-Fi de PhoneBox… En unos segundos aparece el código.", ToolTipIcon.Info);
+            AppRestart.ExtraArgs = [ConnectMode.StartArg];
+            AppRestart.Requested = true;
+            _life.StopApplication();
+            return;
+        }
         if (_connect.Start() is not { } started)
         {
-            MessageBox.Show("Para vincular el celular, PhoneBox necesita el Wi-Fi activado.\n\nAbrí la configuración › Wi-Fi, activalo y reiniciá PhoneBox. Después volvé a tocar \"Modo conectar\".",
-                "PhoneBox", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"El Wi-Fi de PhoneBox está activado, pero su puerto ({_config.Get().Lan.Port}) no se pudo abrir: otro programa lo está usando.\n\nEn la configuración › Wi-Fi elegí otro puerto y reiniciá PhoneBox.",
+                "PhoneBox", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             OpenUrl(SettingsUrl);
             return;
         }

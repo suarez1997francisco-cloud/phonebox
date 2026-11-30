@@ -5,6 +5,8 @@ using System.Text.Json.Nodes;
 using PhoneBox.Agent;
 
 var endpoint = AgentEndpoint.FromArgs(args);
+// 8765 held by another program: the fallback port is kept in the arguments, so a restart comes back on the same one
+if (!args.Contains("--port") && endpoint.Port != AgentEndpoint.DefaultPort) args = [.. args, "--port", endpoint.Port.ToString(CultureInfo.InvariantCulture)];
 var Port = endpoint.Port;
 string[] SameOrigins = [$"http://127.0.0.1:{Port}", $"http://localhost:{Port}"];
 
@@ -30,7 +32,9 @@ try { firstInstance = single.WaitOne(waitMs); }
 catch (AbandonedMutexException) { firstInstance = true; }
 if (!firstInstance)
 {
-    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"http://127.0.0.1:{Port}/") { UseShellExecute = true }); } catch { }
+    // started again for "Modo conectar" (the installer's last page, the Start menu): the running one shows its pairing dialog
+    var page = args.Contains(ConnectMode.StartArg) ? $"http://127.0.0.1:{Port}/?conectar=1" : $"http://127.0.0.1:{Port}/";
+    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(page) { UseShellExecute = true }); } catch { }
     return;
 }
 
@@ -42,6 +46,9 @@ var configDir = Path.GetDirectoryName(configPath) ?? AppPaths.ConfigDir;
 AppPaths.RestrictConfig(configPath);
 var configStore = new ConfigStore(configPath);
 configStore.PersistGenerated(); // keep the Wi-Fi token stable across restarts
+// installed or restarted for "Modo conectar": Wi-Fi on before its port is opened below (ConnectMode.EnableWifi)
+if (args.Contains(ConnectMode.StartArg) && ConnectMode.EnableWifi(configStore, Port) is { } wifiError)
+    Console.Error.WriteLine("could not turn Wi-Fi on: " + wifiError);
 var lanCfg = configStore.Get().Lan;
 // a port Windows reserves or another program holds would stop the whole agent when it starts listening: Wi-Fi stays off
 // instead, and Settings says why (/api/lan "portProblem")
@@ -212,7 +219,8 @@ ControlDeck.MapState(app);
 ControlDeck.MapLevels(app);
 app.MapPost("/api/controls/command/{kind}", async (string kind, string? id, string? op, int? value, bool? muted,
     string? lease, ControlDeck deck, CancellationToken ct) => Results.Json(await deck.Act(kind, id, op, value, muted, lease, ct)));
-app.MapGet("/api/controls/listen", async (HttpResponse response, ControlDeck deck, CancellationToken ct) => await deck.Listen(response, ct));
+app.MapGet("/api/controls/listen", async (HttpRequest req, HttpResponse response, string? widget, ControlDeck deck, CancellationToken ct) =>
+    await deck.Listen(req.Headers["X-PhoneBox-Device"].ToString(), widget, response, ct));
 app.MapPost("/api/controls/capture", (ControlDeck deck) => Results.Json(deck.CaptureProfile()));
 app.MapGet("/api/controls/task-output/{id}", (string id, ControlDeck deck) => Results.Text(deck.TaskOutput(id), "text/plain"));
 app.MapGet("/api/controls/radio-logo", async (string? id, ControlDeck deck, HttpContext ctx, CancellationToken ct) =>
@@ -359,7 +367,8 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, ConnectMode connect, PairingCod
     if (connect.Start() is not { } started)
         return Results.Json(new { enabled = false, configured = cfg.Get().Lan.Enabled });
     var link = started.Link;
-    var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
+    // the fork publishes the app under a fixed name too (fork-release.yml), so this link always gives the newest one
+    var apk = $"https://github.com/{cfg.Get().Updates.Repo}/releases/latest/download/PhoneBox.apk";
     return Results.Json(new
     {
         enabled = true,
@@ -1335,8 +1344,8 @@ app.MapGet("/api/apps/icon", async (string id, AppCatalog apps, HttpResponse res
     res.Headers.CacheControl = "private, max-age=86400"; // icons do not change; the phone may keep them
     return Results.File(png, "image/png");
 });
-app.MapPost("/api/apps/open", (string id, AppCatalog apps) =>
-    apps.Open(id) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
+app.MapPost("/api/apps/open", (string id, AppCatalog apps, CancellationToken ct) =>
+    apps.Open(id, ct) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
 
 // ?name=X ends every instance of X; ?pid=N ends one process together with its children.
 app.MapPost("/api/procs/kill", (string? name, int? pid, ProcessMonitor procs, ConfigStore cfg) =>
@@ -1419,7 +1428,7 @@ single.Dispose();
 if (AppRestart.Requested && (AppRestart.Executable ?? Environment.ProcessPath) is { } exe)
 {
     if (AppRestart.ServiceManaged(Environment.GetEnvironmentVariable, Environment.ProcessId, AppRestart.ParentName)) Environment.ExitCode = AppRestart.ServiceRestartCode;
-    else System.Diagnostics.Process.Start(AppRestart.StartInfo(exe, args));
+    else System.Diagnostics.Process.Start(AppRestart.StartInfo(exe, args, AppRestart.ExtraArgs));
 }
 
 static void AddMonitor<T>(IServiceCollection s) where T : class, IHostedService
