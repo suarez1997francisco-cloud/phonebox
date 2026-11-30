@@ -1245,6 +1245,23 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun version(key: String): String = if (ok(key)) packageManager.getPackageInfo(packageName, 0).versionName ?: "" else ""
 
+        /**
+         * Update button: downloads the new app from the release link the computer sent and opens Android's installer.
+         * Progress reaches the panel through window.onAppUpdate(state): "downloading", "install" or "failed".
+         */
+        @JavascriptInterface
+        fun installUpdate(key: String, url: String): Boolean {
+            if (!ok(key)) return false
+            val report = { state: String -> runOnUiThread { if (!destroyed) web.evaluateJavascript("window.onAppUpdate && window.onAppUpdate('$state')", null) } }
+            return AppUpdater.start(this@MainActivity, url, report) { intent ->
+                runOnUiThread {
+                    // a pinned screen would keep the installer from opening: unpin it (the panel pins itself again on its next start)
+                    try { stopLockTask() } catch (_: Exception) {}
+                    try { startActivity(intent) } catch (_: Exception) { report("failed") }
+                }
+            }
+        }
+
         /** Dictation widget: true when the phone has a speech recognizer. */
         @JavascriptInterface
         fun canListen(key: String): Boolean = ok(key) && dictation.available()
