@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.12.1 — 2026-11-30
+
+- **Update** widget (Computer category) and a tappable "new version" notice in the status bar: one tap makes the computer
+  look for a new release and install it (it restarts by itself), and the phone downloads its new app from the same
+  release and opens Android's installer, over Wi-Fi, without USB. Android asks once to allow installs from PhoneBox.
+  New phone endpoint POST /api/phone/update; the state carries agentVersion.
+
 ## 0.12.0 — 2026-11-30
 
 - **Videos** widget (Computer category): browse YouTube (topics, search, "For you" with continue watching and followed

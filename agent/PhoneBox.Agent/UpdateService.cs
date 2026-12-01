@@ -82,6 +82,9 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
     private bool PhoneRetryPending => _latest?.Version is { } latest && _phoneRetryFor == latest
         && _phoneRetry.Any(cfg.Get().UsesUsbDevice);
 
+    /// <summary>The latest release's phone app (its GitHub download link), for the phone's own Update button.</summary>
+    public string? LatestApk => _latest?.Apk;
+
     public UpdateStatus Status(bool includeAndroid = true)
     {
         var latest = _latest?.Version;

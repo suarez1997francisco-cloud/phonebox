@@ -415,6 +415,26 @@ app.MapPost("/api/phone/install", async (UpdateService upd) =>
     await upd.InstallAppAsync() is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
 app.MapPost("/api/update/check", async (UpdateService upd) => { await upd.CheckAsync(); return Results.Json(upd.Status()); });
 app.MapPost("/api/update/apply", (UpdateService upd) => { _ = Task.Run(() => upd.ApplyAsync()); return Results.Accepted(); });
+// The phone's Update button: looks for a new release now, starts the agent's own update (it restarts by itself) and hands
+// the phone the app's download link, which the phone installs itself (over Wi-Fi too, no USB). Only releases from the
+// configured repository, checked against their checksums, are ever installed on the computer.
+app.MapPost("/api/phone/update", async (UpdateService upd) =>
+{
+    await upd.CheckAsync();
+    var s = upd.Status();
+    var agent = s.AgentUpdate && UpdateService.CanUpdateAgent;
+    if (agent) _ = Task.Run(() => upd.ApplyAsync(automatic: true));
+    return Results.Json(new
+    {
+        agentVersion = s.AgentVersion,
+        appVersion = s.AppVersion,
+        latest = s.Latest,
+        agentUpdate = agent,
+        appUpdate = s.AppUpdate,
+        apk = s.AppUpdate ? upd.LatestApk : null,
+        error = s.Latest is null ? s.Error : null,
+    });
+});
 
 app.MapPost("/api/restart", (IHostApplicationLifetime life) =>
 {
@@ -687,6 +707,7 @@ object State(IServiceProvider sp, long? ev, bool includeAndroid = true)
         update = upd.Status(includeAndroid) is { } u && (u.AppUpdate || u.AgentUpdate) ? new { latest = u.Latest, app = u.AppUpdate, agent = u.AgentUpdate } : null,
         ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
         host = Environment.MachineName,
+        agentVersion = AppPaths.Version, // the Update widget shows it next to the phone app's
         os = AppPaths.Os, // the Trackpad's gesture vibration is only for the computers that act on a gesture (macOS)
         cfgVersion = sp.GetRequiredService<ConfigStore>().Version.ToString(),
         pushVersion = push.Version,

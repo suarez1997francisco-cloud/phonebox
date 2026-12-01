@@ -15155,6 +15155,109 @@
     STRINGS[lang] = { ...STRINGS[lang], ...strings };
     CATALOG[lang] = { ...CATALOG[lang], ...catalog };
   }
+  // The Update widget (widgets/update.js): its panel strings and its catalog entry, in every interface language.
+  const UPDATE = {
+    "en": {
+      strings: {"w.update.title": "Update", "w.update.checking": "Checking…", "w.update.upToDate": "Up to date", "w.update.available": "{version} available", "w.update.pc": "Updating the computer…", "w.update.phone": "Downloading the app…", "w.update.install": "Tap Install", "w.update.failed": "Could not update", "w.update.pcV": "PC {version}", "w.update.phoneV": "Phone {version}"},
+      catalog: {"Update": "Update", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed."}
+    },
+    "tr": {
+      strings: {"w.update.title": "Güncelle", "w.update.checking": "Denetleniyor…", "w.update.upToDate": "Güncel", "w.update.available": "{version} mevcut", "w.update.pc": "Bilgisayar güncelleniyor…", "w.update.phone": "Uygulama indiriliyor…", "w.update.install": "Yükle’ye dokunun", "w.update.failed": "Güncellenemedi", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telefon {version}"},
+      catalog: {"Update": "Güncelle", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Tek dokunuşla PhoneBox’ı bilgisayarda ve telefonda günceller: telefon yeni uygulamasını Wi-Fi üzerinden yükler, USB gerekmez."}
+    },
+    "de": {
+      strings: {"w.update.title": "Aktualisieren", "w.update.checking": "Wird geprüft…", "w.update.upToDate": "Aktuell", "w.update.available": "{version} verfügbar", "w.update.pc": "Computer wird aktualisiert…", "w.update.phone": "App wird geladen…", "w.update.install": "Auf Installieren tippen", "w.update.failed": "Aktualisierung fehlgeschlagen", "w.update.pcV": "PC {version}", "w.update.phoneV": "Handy {version}"},
+      catalog: {"Update": "Aktualisieren", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Ein Tipp aktualisiert PhoneBox auf dem Computer und dem Handy: das Handy installiert seine neue App über WLAN, ohne USB."}
+    },
+    "fr": {
+      strings: {"w.update.title": "Mettre à jour", "w.update.checking": "Vérification…", "w.update.upToDate": "À jour", "w.update.available": "{version} disponible", "w.update.pc": "Mise à jour de l’ordinateur…", "w.update.phone": "Téléchargement de l’app…", "w.update.install": "Touchez Installer", "w.update.failed": "Mise à jour impossible", "w.update.pcV": "PC {version}", "w.update.phoneV": "Téléphone {version}"},
+      catalog: {"Update": "Mettre à jour", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Un geste met à jour PhoneBox sur l’ordinateur et le téléphone : le téléphone installe sa nouvelle app par Wi-Fi, sans USB."}
+    },
+    "es": {
+      strings: {"w.update.title": "Actualizar", "w.update.checking": "Buscando…", "w.update.upToDate": "Todo al día", "w.update.available": "{version} disponible", "w.update.pc": "Actualizando la PC…", "w.update.phone": "Bajando la app…", "w.update.install": "Tocá Instalar", "w.update.failed": "No se pudo actualizar", "w.update.pcV": "PC {version}", "w.update.phoneV": "Celu {version}"},
+      catalog: {"Update": "Actualizar", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Un toque actualiza PhoneBox en la PC y en el celular: el celular instala su app nueva por Wi-Fi, sin USB."}
+    },
+    "it": {
+      strings: {"w.update.title": "Aggiorna", "w.update.checking": "Controllo…", "w.update.upToDate": "Aggiornato", "w.update.available": "{version} disponibile", "w.update.pc": "Aggiornamento del computer…", "w.update.phone": "Download dell’app…", "w.update.install": "Tocca Installa", "w.update.failed": "Aggiornamento non riuscito", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telefono {version}"},
+      catalog: {"Update": "Aggiorna", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Un tocco aggiorna PhoneBox sul computer e sul telefono: il telefono installa la nuova app via Wi-Fi, senza USB."}
+    },
+    "pt": {
+      strings: {"w.update.title": "Atualizar", "w.update.checking": "A verificar…", "w.update.upToDate": "Atualizado", "w.update.available": "{version} disponível", "w.update.pc": "A atualizar o computador…", "w.update.phone": "A transferir a app…", "w.update.install": "Toque em Instalar", "w.update.failed": "Não foi possível atualizar", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telemóvel {version}"},
+      catalog: {"Update": "Atualizar", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Um toque atualiza o PhoneBox no computador e no telemóvel: o telemóvel instala a nova app por Wi-Fi, sem USB."}
+    },
+    "pt-BR": {
+      strings: {"w.update.title": "Atualizar", "w.update.checking": "Verificando…", "w.update.upToDate": "Atualizado", "w.update.available": "{version} disponível", "w.update.pc": "Atualizando o computador…", "w.update.phone": "Baixando o app…", "w.update.install": "Toque em Instalar", "w.update.failed": "Não foi possível atualizar", "w.update.pcV": "PC {version}", "w.update.phoneV": "Celular {version}"},
+      catalog: {"Update": "Atualizar", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Um toque atualiza o PhoneBox no computador e no celular: o celular instala o novo app pelo Wi-Fi, sem USB."}
+    },
+    "ro": {
+      strings: {"w.update.title": "Actualizează", "w.update.checking": "Se verifică…", "w.update.upToDate": "La zi", "w.update.available": "{version} disponibilă", "w.update.pc": "Se actualizează computerul…", "w.update.phone": "Se descarcă aplicația…", "w.update.install": "Atinge Instalează", "w.update.failed": "Actualizarea a eșuat", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telefon {version}"},
+      catalog: {"Update": "Actualizează", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "O atingere actualizează PhoneBox pe computer și pe telefon: telefonul își instalează aplicația nouă prin Wi-Fi, fără USB."}
+    },
+    "nl": {
+      strings: {"w.update.title": "Bijwerken", "w.update.checking": "Controleren…", "w.update.upToDate": "Bijgewerkt", "w.update.available": "{version} beschikbaar", "w.update.pc": "Computer wordt bijgewerkt…", "w.update.phone": "App wordt gedownload…", "w.update.install": "Tik op Installeren", "w.update.failed": "Bijwerken mislukt", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telefoon {version}"},
+      catalog: {"Update": "Bijwerken", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Eén tik werkt PhoneBox bij op de computer en de telefoon: de telefoon installeert zijn nieuwe app via wifi, zonder USB."}
+    },
+    "pl": {
+      strings: {"w.update.title": "Aktualizuj", "w.update.checking": "Sprawdzanie…", "w.update.upToDate": "Aktualne", "w.update.available": "Dostępna {version}", "w.update.pc": "Aktualizacja komputera…", "w.update.phone": "Pobieranie aplikacji…", "w.update.install": "Dotknij Zainstaluj", "w.update.failed": "Nie udało się zaktualizować", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telefon {version}"},
+      catalog: {"Update": "Aktualizuj", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Jedno dotknięcie aktualizuje PhoneBox na komputerze i telefonie: telefon instaluje nową aplikację przez Wi-Fi, bez USB."}
+    },
+    "ru": {
+      strings: {"w.update.title": "Обновить", "w.update.checking": "Проверка…", "w.update.upToDate": "Всё актуально", "w.update.available": "Доступна {version}", "w.update.pc": "Обновление компьютера…", "w.update.phone": "Загрузка приложения…", "w.update.install": "Нажмите «Установить»", "w.update.failed": "Не удалось обновить", "w.update.pcV": "ПК {version}", "w.update.phoneV": "Телефон {version}"},
+      catalog: {"Update": "Обновить", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Одно касание обновляет PhoneBox на компьютере и телефоне: телефон ставит новое приложение по Wi-Fi, без USB."}
+    },
+    "el": {
+      strings: {"w.update.title": "Ενημέρωση", "w.update.checking": "Έλεγχος…", "w.update.upToDate": "Ενημερωμένο", "w.update.available": "Διαθέσιμη η {version}", "w.update.pc": "Ενημέρωση υπολογιστή…", "w.update.phone": "Λήψη εφαρμογής…", "w.update.install": "Πατήστε Εγκατάσταση", "w.update.failed": "Η ενημέρωση απέτυχε", "w.update.pcV": "PC {version}", "w.update.phoneV": "Τηλέφωνο {version}"},
+      catalog: {"Update": "Ενημέρωση", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Ένα άγγιγμα ενημερώνει το PhoneBox στον υπολογιστή και στο τηλέφωνο: το τηλέφωνο εγκαθιστά τη νέα εφαρμογή μέσω Wi-Fi, χωρίς USB."}
+    },
+    "vi": {
+      strings: {"w.update.title": "Cập nhật", "w.update.checking": "Đang kiểm tra…", "w.update.upToDate": "Đã mới nhất", "w.update.available": "Có bản {version}", "w.update.pc": "Đang cập nhật máy tính…", "w.update.phone": "Đang tải ứng dụng…", "w.update.install": "Chạm Cài đặt", "w.update.failed": "Không thể cập nhật", "w.update.pcV": "Máy tính {version}", "w.update.phoneV": "Điện thoại {version}"},
+      catalog: {"Update": "Cập nhật", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Một chạm cập nhật PhoneBox trên máy tính và điện thoại: điện thoại tự cài ứng dụng mới qua Wi-Fi, không cần USB."}
+    },
+    "zh": {
+      strings: {"w.update.title": "更新", "w.update.checking": "正在检查…", "w.update.upToDate": "已是最新", "w.update.available": "{version} 可用", "w.update.pc": "正在更新电脑…", "w.update.phone": "正在下载应用…", "w.update.install": "点按“安装”", "w.update.failed": "无法更新", "w.update.pcV": "电脑 {version}", "w.update.phoneV": "手机 {version}"},
+      catalog: {"Update": "更新", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "一键更新电脑和手机上的 PhoneBox：手机通过 Wi-Fi 安装新应用，无需 USB。"}
+    },
+    "ja": {
+      strings: {"w.update.title": "アップデート", "w.update.checking": "確認中…", "w.update.upToDate": "最新です", "w.update.available": "{version} があります", "w.update.pc": "PCを更新中…", "w.update.phone": "アプリをダウンロード中…", "w.update.install": "「インストール」をタップ", "w.update.failed": "更新できませんでした", "w.update.pcV": "PC {version}", "w.update.phoneV": "スマホ {version}"},
+      catalog: {"Update": "アップデート", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "ワンタップでPCとスマホのPhoneBoxを更新：スマホはWi-Fiで新しいアプリを入れます。USB不要。"}
+    },
+    "ko": {
+      strings: {"w.update.title": "업데이트", "w.update.checking": "확인 중…", "w.update.upToDate": "최신 상태", "w.update.available": "{version} 사용 가능", "w.update.pc": "컴퓨터 업데이트 중…", "w.update.phone": "앱 다운로드 중…", "w.update.install": "설치를 누르세요", "w.update.failed": "업데이트하지 못했습니다", "w.update.pcV": "PC {version}", "w.update.phoneV": "휴대폰 {version}"},
+      catalog: {"Update": "업데이트", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "한 번 탭으로 컴퓨터와 휴대폰의 PhoneBox를 업데이트합니다. 휴대폰은 Wi-Fi로 새 앱을 설치하며 USB가 필요 없습니다."}
+    },
+    "id": {
+      strings: {"w.update.title": "Perbarui", "w.update.checking": "Memeriksa…", "w.update.upToDate": "Sudah terbaru", "w.update.available": "{version} tersedia", "w.update.pc": "Memperbarui komputer…", "w.update.phone": "Mengunduh aplikasi…", "w.update.install": "Ketuk Instal", "w.update.failed": "Gagal memperbarui", "w.update.pcV": "PC {version}", "w.update.phoneV": "Ponsel {version}"},
+      catalog: {"Update": "Perbarui", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Satu ketukan memperbarui PhoneBox di komputer dan ponsel: ponsel memasang aplikasi barunya lewat Wi-Fi, tanpa USB."}
+    },
+    "th": {
+      strings: {"w.update.title": "อัปเดต", "w.update.checking": "กำลังตรวจสอบ…", "w.update.upToDate": "เป็นปัจจุบัน", "w.update.available": "มี {version} แล้ว", "w.update.pc": "กำลังอัปเดตคอมพิวเตอร์…", "w.update.phone": "กำลังดาวน์โหลดแอป…", "w.update.install": "แตะติดตั้ง", "w.update.failed": "อัปเดตไม่สำเร็จ", "w.update.pcV": "PC {version}", "w.update.phoneV": "โทรศัพท์ {version}"},
+      catalog: {"Update": "อัปเดต", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "แตะครั้งเดียวอัปเดต PhoneBox ทั้งในคอมพิวเตอร์และโทรศัพท์: โทรศัพท์ติดตั้งแอปใหม่ผ่าน Wi-Fi ไม่ต้องใช้ USB"}
+    },
+    "uk": {
+      strings: {"w.update.title": "Оновити", "w.update.checking": "Перевірка…", "w.update.upToDate": "Усе актуально", "w.update.available": "Доступна {version}", "w.update.pc": "Оновлення комп’ютера…", "w.update.phone": "Завантаження застосунку…", "w.update.install": "Торкніться «Установити»", "w.update.failed": "Не вдалося оновити", "w.update.pcV": "ПК {version}", "w.update.phoneV": "Телефон {version}"},
+      catalog: {"Update": "Оновити", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Один дотик оновлює PhoneBox на комп’ютері й телефоні: телефон ставить новий застосунок через Wi-Fi, без USB."}
+    },
+    "hi": {
+      strings: {"w.update.title": "अपडेट करें", "w.update.checking": "जाँच हो रही है…", "w.update.upToDate": "अप टू डेट", "w.update.available": "{version} उपलब्ध", "w.update.pc": "कंप्यूटर अपडेट हो रहा है…", "w.update.phone": "ऐप डाउनलोड हो रहा है…", "w.update.install": "इंस्टॉल पर टैप करें", "w.update.failed": "अपडेट नहीं हो सका", "w.update.pcV": "PC {version}", "w.update.phoneV": "फ़ोन {version}"},
+      catalog: {"Update": "अपडेट करें", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "एक टैप से कंप्यूटर और फ़ोन पर PhoneBox अपडेट: फ़ोन Wi-Fi से नया ऐप इंस्टॉल करता है, USB की ज़रूरत नहीं।"}
+    },
+    "cs": {
+      strings: {"w.update.title": "Aktualizovat", "w.update.checking": "Kontroluji…", "w.update.upToDate": "Aktuální", "w.update.available": "K dispozici {version}", "w.update.pc": "Aktualizuji počítač…", "w.update.phone": "Stahuji aplikaci…", "w.update.install": "Klepněte na Instalovat", "w.update.failed": "Aktualizace se nezdařila", "w.update.pcV": "PC {version}", "w.update.phoneV": "Telefon {version}"},
+      catalog: {"Update": "Aktualizovat", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "Jedno klepnutí aktualizuje PhoneBox v počítači i v telefonu: telefon si novou aplikaci nainstaluje přes Wi-Fi, bez USB."}
+    },
+    "ar": {
+      strings: {"w.update.title": "تحديث", "w.update.checking": "جارٍ التحقق…", "w.update.upToDate": "محدَّث", "w.update.available": "الإصدار {version} متاح", "w.update.pc": "جارٍ تحديث الحاسوب…", "w.update.phone": "جارٍ تنزيل التطبيق…", "w.update.install": "اضغط تثبيت", "w.update.failed": "تعذّر التحديث", "w.update.pcV": "الحاسوب {version}", "w.update.phoneV": "الهاتف {version}"},
+      catalog: {"Update": "تحديث", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "لمسة واحدة تحدّث PhoneBox على الحاسوب والهاتف: يثبّت الهاتف تطبيقه الجديد عبر Wi-Fi دون USB."}
+    },
+    "zh-Hant": {
+      strings: {"w.update.title": "更新", "w.update.checking": "正在檢查…", "w.update.upToDate": "已是最新", "w.update.available": "{version} 可用", "w.update.pc": "正在更新電腦…", "w.update.phone": "正在下載 App…", "w.update.install": "點按「安裝」", "w.update.failed": "無法更新", "w.update.pcV": "電腦 {version}", "w.update.phoneV": "手機 {version}"},
+      catalog: {"Update": "更新", "One tap updates PhoneBox on the computer and on the phone: the phone installs its new app over Wi-Fi, no USB needed.": "一鍵更新電腦和手機上的 PhoneBox：手機透過 Wi-Fi 安裝新 App，不需要 USB。"}
+    }
+  };
+  for (const [lang, { strings, catalog }] of Object.entries(UPDATE)) {
+    STRINGS[lang] = { ...STRINGS[lang], ...strings };
+    CATALOG[lang] = { ...CATALOG[lang], ...catalog };
+  }
   delete window.PhoneBoxLocaleData;
 
   let pref = 'auto';

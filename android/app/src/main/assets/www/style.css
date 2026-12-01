@@ -2185,3 +2185,19 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .vd-pill b { font-weight: 500; }
 .vd-pill em { font-style: normal; color: #777; }
 @media (prefers-reduced-motion: reduce) { .w-videos * { animation: none !important; transition: none !important; } }
+
+/* ---------------------------------------------------------------- Update widget (widgets/update.js) */
+.up { all: unset; box-sizing: border-box; width: 100%; height: 100%; display: flex; align-items: center; gap: .7em; padding: .6em .9em;
+  border-radius: 16px; background: rgba(255,255,255,.06); color: #e5e7eb; cursor: pointer; transition: background .2s, transform .1s; }
+.up:active { transform: scale(.97); }
+.up-ico { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; display: grid; place-items: center; background: rgba(147,197,253,.16); color: #93c5fd; }
+.up-ico svg { width: 1.4em; height: 1.4em; }
+.up-txt { min-width: 0; display: flex; flex-direction: column; gap: .15em; }
+.up-t { font-weight: 650; font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up-s { font-size: .78em; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up.new .up-ico, .up.done .up-ico { background: rgba(74,222,128,.18); color: #4ade80; }
+.up.new { background: rgba(74,222,128,.1); }
+.up.failed .up-ico { background: rgba(248,113,113,.18); color: #f87171; }
+.up.checking .up-ico svg, .up.pc .up-ico svg, .up.phone .up-ico svg { animation: up-bob 1s ease-in-out infinite; }
+@keyframes up-bob { 50% { transform: translateY(.18em); } }
+.status .upd { cursor: pointer; }
