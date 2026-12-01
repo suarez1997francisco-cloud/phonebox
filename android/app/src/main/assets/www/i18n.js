@@ -14453,6 +14453,491 @@
     }
   };
   for (const [lang, entries] of Object.entries(REMOTE_STRINGS)) STRINGS[lang] = { ...STRINGS[lang], ...entries };
+  // Settings › Shortcuts › Add all and sort into pages; the trackpad's tap to start
+  const SORT_STRINGS = {
+    "en": {
+      "s.k.sort.btn": "Add all and sort into pages",
+      "s.k.sort.play": "Playback",
+      "s.k.sort.apps": "Apps",
+      "s.k.sort.windows": "Windows",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "My keys",
+      "s.k.sort.done": "{n} pages added: look them over, then press Save",
+      "s.k.sort.none": "Every key already has a page"
+    },
+    "tr": {
+      "s.k.sort.btn": "Hepsini ekle ve sayfalara ayır",
+      "s.k.sort.play": "Oynatma",
+      "s.k.sort.apps": "Uygulamalar",
+      "s.k.sort.windows": "Pencereler",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Tuşlarım",
+      "s.k.sort.done": "{n} sayfa eklendi: göz atın, sonra Kaydet'e basın",
+      "s.k.sort.none": "Her tuşun zaten bir sayfası var"
+    },
+    "de": {
+      "s.k.sort.btn": "Alle hinzufügen und auf Seiten sortieren",
+      "s.k.sort.play": "Wiedergabe",
+      "s.k.sort.apps": "Apps",
+      "s.k.sort.windows": "Fenster",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Meine Tasten",
+      "s.k.sort.done": "{n} Seiten hinzugefügt: ansehen, dann Speichern drücken",
+      "s.k.sort.none": "Jede Taste hat schon eine Seite"
+    },
+    "fr": {
+      "s.k.sort.btn": "Tout ajouter et ranger en pages",
+      "s.k.sort.play": "Lecture",
+      "s.k.sort.apps": "Applis",
+      "s.k.sort.windows": "Fenêtres",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Mes touches",
+      "s.k.sort.done": "{n} pages ajoutées : vérifiez-les, puis Enregistrer",
+      "s.k.sort.none": "Chaque touche a déjà une page"
+    },
+    "es": {
+      "s.k.sort.btn": "Agregar todas y ordenar en páginas",
+      "s.k.sort.play": "Reproducción",
+      "s.k.sort.apps": "Apps",
+      "s.k.sort.windows": "Ventanas",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Mis teclas",
+      "s.k.sort.done": "{n} páginas agregadas: revísalas y toca Guardar",
+      "s.k.sort.none": "Todas las teclas ya tienen página"
+    },
+    "it": {
+      "s.k.sort.btn": "Aggiungi tutto e ordina in pagine",
+      "s.k.sort.play": "Riproduzione",
+      "s.k.sort.apps": "App",
+      "s.k.sort.windows": "Finestre",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "I miei tasti",
+      "s.k.sort.done": "{n} pagine aggiunte: controllale, poi premi Salva",
+      "s.k.sort.none": "Ogni tasto ha già una pagina"
+    },
+    "pt": {
+      "s.k.sort.btn": "Adicionar tudo e organizar em páginas",
+      "s.k.sort.play": "Reprodução",
+      "s.k.sort.apps": "Apps",
+      "s.k.sort.windows": "Janelas",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "As minhas teclas",
+      "s.k.sort.done": "{n} páginas adicionadas: reveja-as e prima Guardar",
+      "s.k.sort.none": "Todas as teclas já têm página"
+    },
+    "pt-BR": {
+      "s.k.sort.btn": "Adicionar tudo e organizar em páginas",
+      "s.k.sort.play": "Reprodução",
+      "s.k.sort.apps": "Apps",
+      "s.k.sort.windows": "Janelas",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Minhas teclas",
+      "s.k.sort.done": "{n} páginas adicionadas: confira e toque em Salvar",
+      "s.k.sort.none": "Todas as teclas já têm página"
+    },
+    "ro": {
+      "s.k.sort.btn": "Adaugă tot și sortează în pagini",
+      "s.k.sort.play": "Redare",
+      "s.k.sort.apps": "Aplicații",
+      "s.k.sort.windows": "Ferestre",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Tastele mele",
+      "s.k.sort.done": "{n} pagini adăugate: verifică-le, apoi apasă Salvează",
+      "s.k.sort.none": "Fiecare tastă are deja o pagină"
+    },
+    "nl": {
+      "s.k.sort.btn": "Alles toevoegen en in pagina's sorteren",
+      "s.k.sort.play": "Afspelen",
+      "s.k.sort.apps": "Apps",
+      "s.k.sort.windows": "Vensters",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Mijn toetsen",
+      "s.k.sort.done": "{n} pagina's toegevoegd: bekijk ze en druk op Opslaan",
+      "s.k.sort.none": "Elke toets heeft al een pagina"
+    },
+    "pl": {
+      "s.k.sort.btn": "Dodaj wszystkie i ułóż na stronach",
+      "s.k.sort.play": "Odtwarzanie",
+      "s.k.sort.apps": "Aplikacje",
+      "s.k.sort.windows": "Okna",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Moje klawisze",
+      "s.k.sort.done": "Dodano strony: {n}. Przejrzyj je i naciśnij Zapisz",
+      "s.k.sort.none": "Każdy klawisz ma już stronę"
+    },
+    "ru": {
+      "s.k.sort.btn": "Добавить все и разложить по страницам",
+      "s.k.sort.play": "Воспроизведение",
+      "s.k.sort.apps": "Приложения",
+      "s.k.sort.windows": "Окна",
+      "s.k.sort.pc": "ПК",
+      "s.k.sort.mine": "Мои клавиши",
+      "s.k.sort.done": "Добавлено страниц: {n}. Проверьте и нажмите «Сохранить»",
+      "s.k.sort.none": "У каждой клавиши уже есть страница"
+    },
+    "el": {
+      "s.k.sort.btn": "Προσθήκη όλων και ταξινόμηση σε σελίδες",
+      "s.k.sort.play": "Αναπαραγωγή",
+      "s.k.sort.apps": "Εφαρμογές",
+      "s.k.sort.windows": "Παράθυρα",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Τα πλήκτρα μου",
+      "s.k.sort.done": "Προστέθηκαν {n} σελίδες: ελέγξτε τες και πατήστε Αποθήκευση",
+      "s.k.sort.none": "Κάθε πλήκτρο έχει ήδη σελίδα"
+    },
+    "vi": {
+      "s.k.sort.btn": "Thêm tất cả và xếp vào các trang",
+      "s.k.sort.play": "Phát",
+      "s.k.sort.apps": "Ứng dụng",
+      "s.k.sort.windows": "Cửa sổ",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Phím của tôi",
+      "s.k.sort.done": "Đã thêm {n} trang: xem lại rồi nhấn Lưu",
+      "s.k.sort.none": "Mọi phím đều đã có trang"
+    },
+    "zh": {
+      "s.k.sort.btn": "全部添加并分页整理",
+      "s.k.sort.play": "播放",
+      "s.k.sort.apps": "应用",
+      "s.k.sort.windows": "窗口",
+      "s.k.sort.pc": "电脑",
+      "s.k.sort.mine": "我的按键",
+      "s.k.sort.done": "已添加 {n} 页：检查后点保存",
+      "s.k.sort.none": "每个按键都已有页面"
+    },
+    "ja": {
+      "s.k.sort.btn": "すべて追加してページに整理",
+      "s.k.sort.play": "再生",
+      "s.k.sort.apps": "アプリ",
+      "s.k.sort.windows": "ウィンドウ",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "マイキー",
+      "s.k.sort.done": "{n} ページを追加しました：確認して保存を押してください",
+      "s.k.sort.none": "すべてのキーにページがあります"
+    },
+    "ko": {
+      "s.k.sort.btn": "모두 추가하고 페이지로 정리",
+      "s.k.sort.play": "재생",
+      "s.k.sort.apps": "앱",
+      "s.k.sort.windows": "창",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "내 키",
+      "s.k.sort.done": "{n}개 페이지 추가됨: 확인 후 저장을 누르세요",
+      "s.k.sort.none": "모든 키에 이미 페이지가 있습니다"
+    },
+    "id": {
+      "s.k.sort.btn": "Tambah semua dan urutkan ke halaman",
+      "s.k.sort.play": "Pemutaran",
+      "s.k.sort.apps": "Aplikasi",
+      "s.k.sort.windows": "Jendela",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Tombol saya",
+      "s.k.sort.done": "{n} halaman ditambahkan: periksa, lalu tekan Simpan",
+      "s.k.sort.none": "Setiap tombol sudah punya halaman"
+    },
+    "th": {
+      "s.k.sort.btn": "เพิ่มทั้งหมดและจัดเป็นหน้า",
+      "s.k.sort.play": "การเล่น",
+      "s.k.sort.apps": "แอป",
+      "s.k.sort.windows": "หน้าต่าง",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "ปุ่มของฉัน",
+      "s.k.sort.done": "เพิ่ม {n} หน้าแล้ว: ตรวจดูแล้วกดบันทึก",
+      "s.k.sort.none": "ทุกปุ่มมีหน้าแล้ว"
+    },
+    "uk": {
+      "s.k.sort.btn": "Додати всі й розкласти по сторінках",
+      "s.k.sort.play": "Відтворення",
+      "s.k.sort.apps": "Застосунки",
+      "s.k.sort.windows": "Вікна",
+      "s.k.sort.pc": "ПК",
+      "s.k.sort.mine": "Мої клавіші",
+      "s.k.sort.done": "Додано сторінок: {n}. Перегляньте й натисніть «Зберегти»",
+      "s.k.sort.none": "Кожна клавіша вже має сторінку"
+    },
+    "hi": {
+      "s.k.sort.btn": "सभी जोड़ें और पेजों में व्यवस्थित करें",
+      "s.k.sort.play": "प्लेबैक",
+      "s.k.sort.apps": "ऐप्स",
+      "s.k.sort.windows": "विंडो",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "मेरी कुंजियाँ",
+      "s.k.sort.done": "{n} पेज जोड़े गए: देखें, फिर सहेजें दबाएँ",
+      "s.k.sort.none": "हर कुंजी का पहले से पेज है"
+    },
+    "cs": {
+      "s.k.sort.btn": "Přidat vše a seřadit do stránek",
+      "s.k.sort.play": "Přehrávání",
+      "s.k.sort.apps": "Aplikace",
+      "s.k.sort.windows": "Okna",
+      "s.k.sort.pc": "PC",
+      "s.k.sort.mine": "Moje klávesy",
+      "s.k.sort.done": "Přidané stránky: {n}. Projděte je a stiskněte Uložit",
+      "s.k.sort.none": "Každá klávesa už má stránku"
+    },
+    "ar": {
+      "s.k.sort.btn": "أضف الكل ورتّبها في صفحات",
+      "s.k.sort.play": "التشغيل",
+      "s.k.sort.apps": "التطبيقات",
+      "s.k.sort.windows": "النوافذ",
+      "s.k.sort.pc": "الحاسوب",
+      "s.k.sort.mine": "مفاتيحي",
+      "s.k.sort.done": "أُضيفت {n} صفحات: راجعها ثم اضغط حفظ",
+      "s.k.sort.none": "لكل مفتاح صفحة بالفعل"
+    },
+    "zh-Hant": {
+      "s.k.sort.btn": "全部新增並分頁整理",
+      "s.k.sort.play": "播放",
+      "s.k.sort.apps": "應用程式",
+      "s.k.sort.windows": "視窗",
+      "s.k.sort.pc": "電腦",
+      "s.k.sort.mine": "我的按鍵",
+      "s.k.sort.done": "已新增 {n} 頁：檢查後按儲存",
+      "s.k.sort.none": "每個按鍵都已有頁面"
+    }
+  };
+  for (const [lang, entries] of Object.entries(SORT_STRINGS)) STRINGS[lang] = { ...STRINGS[lang], ...entries };
+  const TRACKPAD_START_PANEL = {
+    "tr": {
+      "Done": "Tamam",
+      "Tap to use the mouse": "Fareyi kullanmak için dokunun",
+      "Swipe to change page": "Sayfa değiştirmek için kaydırın"
+    },
+    "de": {
+      "Done": "Fertig",
+      "Tap to use the mouse": "Tippen, um die Maus zu nutzen",
+      "Swipe to change page": "Wischen, um die Seite zu wechseln"
+    },
+    "fr": {
+      "Done": "Terminé",
+      "Tap to use the mouse": "Touchez pour utiliser la souris",
+      "Swipe to change page": "Balayez pour changer de page"
+    },
+    "es": {
+      "Done": "Listo",
+      "Tap to use the mouse": "Toca para usar el mouse",
+      "Swipe to change page": "Desliza para cambiar de página"
+    },
+    "it": {
+      "Done": "Fatto",
+      "Tap to use the mouse": "Tocca per usare il mouse",
+      "Swipe to change page": "Scorri per cambiare pagina"
+    },
+    "pt": {
+      "Done": "Concluído",
+      "Tap to use the mouse": "Toque para usar o rato",
+      "Swipe to change page": "Deslize para mudar de página"
+    },
+    "pt-BR": {
+      "Done": "Pronto",
+      "Tap to use the mouse": "Toque para usar o mouse",
+      "Swipe to change page": "Deslize para mudar de página"
+    },
+    "ro": {
+      "Done": "Gata",
+      "Tap to use the mouse": "Atinge pentru a folosi mouse-ul",
+      "Swipe to change page": "Glisează pentru a schimba pagina"
+    },
+    "nl": {
+      "Done": "Klaar",
+      "Tap to use the mouse": "Tik om de muis te gebruiken",
+      "Swipe to change page": "Veeg om van pagina te wisselen"
+    },
+    "pl": {
+      "Done": "Gotowe",
+      "Tap to use the mouse": "Dotknij, aby użyć myszy",
+      "Swipe to change page": "Przesuń, aby zmienić stronę"
+    },
+    "ru": {
+      "Done": "Готово",
+      "Tap to use the mouse": "Коснитесь, чтобы управлять мышью",
+      "Swipe to change page": "Проведите, чтобы сменить страницу"
+    },
+    "el": {
+      "Done": "Τέλος",
+      "Tap to use the mouse": "Πατήστε για χρήση του ποντικιού",
+      "Swipe to change page": "Σύρετε για αλλαγή σελίδας"
+    },
+    "vi": {
+      "Done": "Xong",
+      "Tap to use the mouse": "Chạm để dùng chuột",
+      "Swipe to change page": "Vuốt để đổi trang"
+    },
+    "zh": {
+      "Done": "完成",
+      "Tap to use the mouse": "点按以使用鼠标",
+      "Swipe to change page": "滑动以切换页面"
+    },
+    "ja": {
+      "Done": "完了",
+      "Tap to use the mouse": "タップしてマウスを使う",
+      "Swipe to change page": "スワイプでページ切り替え"
+    },
+    "ko": {
+      "Done": "완료",
+      "Tap to use the mouse": "탭하여 마우스 사용",
+      "Swipe to change page": "스와이프하여 페이지 전환"
+    },
+    "id": {
+      "Done": "Selesai",
+      "Tap to use the mouse": "Ketuk untuk memakai mouse",
+      "Swipe to change page": "Geser untuk pindah halaman"
+    },
+    "th": {
+      "Done": "เสร็จ",
+      "Tap to use the mouse": "แตะเพื่อใช้เมาส์",
+      "Swipe to change page": "ปัดเพื่อเปลี่ยนหน้า"
+    },
+    "uk": {
+      "Done": "Готово",
+      "Tap to use the mouse": "Торкніться, щоб керувати мишею",
+      "Swipe to change page": "Проведіть, щоб змінити сторінку"
+    },
+    "hi": {
+      "Done": "हो गया",
+      "Tap to use the mouse": "माउस इस्तेमाल करने के लिए टैप करें",
+      "Swipe to change page": "पेज बदलने के लिए स्वाइप करें"
+    },
+    "cs": {
+      "Done": "Hotovo",
+      "Tap to use the mouse": "Klepnutím použijete myš",
+      "Swipe to change page": "Přejetím změníte stránku"
+    },
+    "ar": {
+      "Done": "تم",
+      "Tap to use the mouse": "انقر لاستخدام الفأرة",
+      "Swipe to change page": "اسحب لتغيير الصفحة"
+    },
+    "zh-Hant": {
+      "Done": "完成",
+      "Tap to use the mouse": "點一下以使用滑鼠",
+      "Swipe to change page": "滑動以切換頁面"
+    }
+  };
+  for (const [lang, entries] of Object.entries(TRACKPAD_START_PANEL)) PANEL[lang] = { ...PANEL[lang], ...entries };
+  const TRACKPAD_START_CATALOG = {
+    "en": {
+      "Turn the pad on": "Turn the pad on",
+      "With a tap (swiping still turns the page)": "With a tap (swiping still turns the page)",
+      "Always on": "Always on"
+    },
+    "tr": {
+      "Turn the pad on": "Paneli açma",
+      "With a tap (swiping still turns the page)": "Dokunarak (kaydırma yine sayfa değiştirir)",
+      "Always on": "Her zaman açık"
+    },
+    "de": {
+      "Turn the pad on": "Touchpad einschalten",
+      "With a tap (swiping still turns the page)": "Mit einem Tippen (Wischen blättert weiter)",
+      "Always on": "Immer an"
+    },
+    "fr": {
+      "Turn the pad on": "Activer le pavé",
+      "With a tap (swiping still turns the page)": "D'un toucher (le balayage change toujours de page)",
+      "Always on": "Toujours actif"
+    },
+    "es": {
+      "Turn the pad on": "Activar el pad",
+      "With a tap (swiping still turns the page)": "Con un toque (deslizar sigue cambiando de página)",
+      "Always on": "Siempre activo"
+    },
+    "it": {
+      "Turn the pad on": "Attiva il pad",
+      "With a tap (swiping still turns the page)": "Con un tocco (lo scorrimento cambia ancora pagina)",
+      "Always on": "Sempre attivo"
+    },
+    "pt": {
+      "Turn the pad on": "Ativar o painel",
+      "With a tap (swiping still turns the page)": "Com um toque (deslizar continua a mudar de página)",
+      "Always on": "Sempre ativo"
+    },
+    "pt-BR": {
+      "Turn the pad on": "Ativar o touchpad",
+      "With a tap (swiping still turns the page)": "Com um toque (deslizar continua mudando de página)",
+      "Always on": "Sempre ativo"
+    },
+    "ro": {
+      "Turn the pad on": "Pornește touchpadul",
+      "With a tap (swiping still turns the page)": "Cu o atingere (glisarea schimbă în continuare pagina)",
+      "Always on": "Mereu pornit"
+    },
+    "nl": {
+      "Turn the pad on": "Touchpad aanzetten",
+      "With a tap (swiping still turns the page)": "Met een tik (vegen wisselt nog steeds van pagina)",
+      "Always on": "Altijd aan"
+    },
+    "pl": {
+      "Turn the pad on": "Włączanie touchpada",
+      "With a tap (swiping still turns the page)": "Dotknięciem (przesunięcie nadal zmienia stronę)",
+      "Always on": "Zawsze włączony"
+    },
+    "ru": {
+      "Turn the pad on": "Включение тачпада",
+      "With a tap (swiping still turns the page)": "Касанием (свайп по-прежнему листает страницы)",
+      "Always on": "Всегда включён"
+    },
+    "el": {
+      "Turn the pad on": "Ενεργοποίηση της επιφάνειας",
+      "With a tap (swiping still turns the page)": "Με ένα πάτημα (το σύρσιμο αλλάζει ακόμη σελίδα)",
+      "Always on": "Πάντα ενεργό"
+    },
+    "vi": {
+      "Turn the pad on": "Bật bàn di chuột",
+      "With a tap (swiping still turns the page)": "Bằng một lần chạm (vuốt vẫn đổi trang)",
+      "Always on": "Luôn bật"
+    },
+    "zh": {
+      "Turn the pad on": "开启触控板",
+      "With a tap (swiping still turns the page)": "点按开启（滑动仍可翻页）",
+      "Always on": "始终开启"
+    },
+    "ja": {
+      "Turn the pad on": "パッドをオンにする",
+      "With a tap (swiping still turns the page)": "タップで（スワイプでのページ切り替えはそのまま）",
+      "Always on": "常にオン"
+    },
+    "ko": {
+      "Turn the pad on": "패드 켜기",
+      "With a tap (swiping still turns the page)": "탭으로 (스와이프로 페이지 전환은 그대로)",
+      "Always on": "항상 켜기"
+    },
+    "id": {
+      "Turn the pad on": "Menyalakan pad",
+      "With a tap (swiping still turns the page)": "Dengan ketukan (geser tetap pindah halaman)",
+      "Always on": "Selalu aktif"
+    },
+    "th": {
+      "Turn the pad on": "เปิดทัชแพด",
+      "With a tap (swiping still turns the page)": "แตะเพื่อเปิด (ปัดยังเปลี่ยนหน้าได้)",
+      "Always on": "เปิดตลอด"
+    },
+    "uk": {
+      "Turn the pad on": "Увімкнення тачпада",
+      "With a tap (swiping still turns the page)": "Дотиком (свайп і далі гортає сторінки)",
+      "Always on": "Завжди увімкнено"
+    },
+    "hi": {
+      "Turn the pad on": "पैड चालू करना",
+      "With a tap (swiping still turns the page)": "टैप से (स्वाइप से पेज बदलता रहेगा)",
+      "Always on": "हमेशा चालू"
+    },
+    "cs": {
+      "Turn the pad on": "Zapnutí touchpadu",
+      "With a tap (swiping still turns the page)": "Klepnutím (přejetí dál mění stránku)",
+      "Always on": "Vždy zapnuto"
+    },
+    "ar": {
+      "Turn the pad on": "تشغيل لوحة اللمس",
+      "With a tap (swiping still turns the page)": "بنقرة (السحب يغيّر الصفحة كالمعتاد)",
+      "Always on": "مفعّلة دائمًا"
+    },
+    "zh-Hant": {
+      "Turn the pad on": "開啟觸控板",
+      "With a tap (swiping still turns the page)": "點一下開啟（滑動仍可翻頁）",
+      "Always on": "一律開啟"
+    }
+  };
+  for (const [lang, entries] of Object.entries(TRACKPAD_START_CATALOG)) CATALOG[lang] = { ...CATALOG[lang], ...entries };
   const STOCK_CATALOG = {
     "en": {
       "Some data may be stale": "Some data may be stale",

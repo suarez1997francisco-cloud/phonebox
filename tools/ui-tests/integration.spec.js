@@ -870,12 +870,49 @@ test('the Trackpad widget sends a tap through the phone bridge when mouse contro
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none' })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none' })]);
 
   const pad = page.locator('.deck-trackpad');
   await expect(pad).not.toHaveClass(/is-disabled/);
   await pad.click();
   await expect.poll(() => page.evaluate(() => window.__tp)).toContain('click');
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// By default the pad rests until tapped, so a swipe across it turns the page like anywhere else; Done puts it back to rest.
+test('the Trackpad widget starts at rest: a tap turns it on, Done turns it off, and resting it sends nothing', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, viewport: { width: 780, height: 360 }, hasTouch: true });
+  await ctx.addInitScript(() => {
+    window.__phoneboxKey = 'pb-key-test';
+    window.__tp = [];
+    window.Android = {
+      battery: () => '{}', version: () => 'test', haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, is24Hour: () => true,
+      transport: () => 'usb', pcs: () => '[]',
+      trackpad: (key, type) => { if (key === 'pb-key-test') window.__tp.push(type); },
+    };
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none' })]);
+
+  const pad = page.locator('.deck-trackpad');
+  await expect(pad).toHaveClass(/is-locked/);
+  await expect(page.locator('.deck-trackpad-start')).toBeVisible();
+  // at rest the browser keeps sideways swipes, so the pager can turn the page
+  expect(await pad.evaluate((el) => getComputedStyle(el).touchAction)).toBe('auto');
+  await pad.tap();
+  await expect(pad).toHaveClass(/is-live/);
+  expect(await page.evaluate(() => window.__tp)).toEqual([]); // the tap that turned it on is not a click on the PC
+  expect(await pad.evaluate((el) => getComputedStyle(el).touchAction)).toBe('none');
+  await pad.click({ position: { x: 400, y: 200 } });
+  await expect.poll(() => page.evaluate(() => window.__tp)).toContain('click');
+  await page.locator('.deck-trackpad-done').click();
+  await expect(pad).toHaveClass(/is-locked/);
+  const sent = (await page.evaluate(() => window.__tp)).length;
+  await pad.click({ position: { x: 400, y: 200 } }); // turns it on again, and sends nothing
+  expect((await page.evaluate(() => window.__tp)).length).toBe(sent);
   expect(errors).toEqual([]);
   await ctx.close();
 });
@@ -895,7 +932,7 @@ test('the Trackpad widget sends multi-finger gestures: swipes, spread and pinch'
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none' })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none' })]);
 
   // fingers land together, move through the frames (where every finger is at each step), then lift
   const touch = (frames) => page.evaluate(async (frames) => {
@@ -945,7 +982,7 @@ test('a gesture is judged on all the fingers together, and the fingers left down
     };
   });
   const page = await ctx.newPage();
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none' })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none' })]);
   // steps are [type, finger, x, y], or a number of milliseconds to wait
   const play = (steps) => page.evaluate(async (steps) => {
     const pad = document.querySelector('.deck-trackpad');
@@ -1090,7 +1127,7 @@ for (const { options, os = 'macos', extra, click, gesture, scroll } of [
       };
     }, os);
     const page = await ctx.newPage();
-    await layout(page, [widget('trackpad', { control: true, scrollBar: 'none', ...options })], extra);
+    await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none', ...options })], extra);
     const feel = async (act) => {
       await page.evaluate(() => { window.__feel.length = 0; });
       await act();
@@ -1138,7 +1175,7 @@ test('the Trackpad widget supports double-tap and drag when doubleTapDrag is ena
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none', doubleTapDrag: true, holdDuration: 250 })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none', doubleTapDrag: true, holdDuration: 250 })]);
 
   const pad = page.locator('.deck-trackpad');
   await expect(pad.locator('.deck-trackpad-hint')).toContainText('Double-tap to drag');
@@ -1204,7 +1241,7 @@ test('the Trackpad widget supports double-tap and drag when doubleTapDrag is ena
   expect(await felt()).toEqual(['0,30', '0,14']);
 
   // Default mode (doubleTapDrag: false) still buzzes on long-tap hold instead of double-tap.
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none', doubleTapDrag: false, holdDuration: 200 })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none', doubleTapDrag: false, holdDuration: 200 })]);
   await sent(); await felt();
   await fire([['pointerdown', 200, 180], ['wait', 260], ['pointermove', 240, 180], ['pointerup', 240, 180]]);
   expect(await sent()).toContain('mousedown');
@@ -1230,7 +1267,7 @@ test('the Trackpad widget does not drift the cursor during staggered 2-finger sc
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none' })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none' })]);
 
   const play = (steps) => page.evaluate(async (steps) => {
     const pad = document.querySelector('.deck-trackpad');
@@ -1298,7 +1335,7 @@ test('the Trackpad widget does not drift the cursor during staggered 2-finger sc
   expect(await events()).toEqual([]);
 
   // Disabling inertialScroll prevents momentum coasting after a fast 2-finger flick.
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none', inertialScroll: false })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none', inertialScroll: false })]);
   await events();
   await play([
     ['pointerdown', 60, 220, 100], ['pointerdown', 61, 280, 100],
@@ -1310,7 +1347,7 @@ test('the Trackpad widget does not drift the cursor during staggered 2-finger sc
   expect((await events()).some((e) => e.type === 'scroll')).toBe(true);
   await page.waitForTimeout(120);
   expect(await events()).toEqual([]);
-  await layout(page, [widget('trackpad', { control: true, scrollBar: 'none' })]);
+  await layout(page, [widget('trackpad', { control: true, activation: 'always', scrollBar: 'none' })]);
   await events();
 
   // Pausing fingers before lifting does not trigger inertial coasting.

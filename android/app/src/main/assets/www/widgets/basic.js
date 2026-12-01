@@ -1135,7 +1135,11 @@ W.shortcuts = {
     const cols = Math.min(8, Math.max(1, o.columns || 4));
     const grid = h('div', 'deck-grid', ...list.map(keyButton));
     grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
-    grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
+    const rows = Math.ceil(list.length / cols);
+    // Up to four rows share the widget's height. Past that (a grid that shows every key, after "Add all") the keys
+    // keep a size a finger can hit, with their labels, and the grid scrolls up and down: sideways still turns the page.
+    if (rows > 4) { grid.classList.add('deck-grid-scroll'); grid.style.gridAutoRows = 'minmax(64px, 1fr)'; }
+    else grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
     box.append(grid);
     return { update: () => applyToggles(box) };
   },
